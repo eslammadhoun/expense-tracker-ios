@@ -20,3 +20,4 @@ None yet.
 ## Lessons for the next project
 
 - Running three simulators at once overloaded the Mac. Use one at a time.
+- Starting the simulator took about 4 of the 6 minutes of each local check. Keep it running, and keep UI tests few.
