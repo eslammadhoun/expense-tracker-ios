@@ -1,10 +1,10 @@
 # 4. Implementation
 
-Status: **not started**. Each feature is planned with `/implement-feature` and approved before coding.
+Status: **Feature 1 in progress**. Each feature is planned with `/implement-feature` and approved before coding.
 
 ## Feature 1: Expenses
 
-- [ ] 1. Xcode project with an empty screen and one test; quality gate passes on it
+- [x] 1. Xcode project with an empty screen, first tests and the GitHub check
 - [ ] 2. Money, Currency and LocalDay, with tests
 - [ ] 3. Expense and ExpenseStore, with tests
 - [ ] 4. First launch: choose main currency
@@ -23,4 +23,6 @@ Stages are written when each feature is planned.
 
 ## Changes from the plan
 
-None yet. Record what changed and why.
+Record what changed and why.
+
+- Stage 1 has two tests instead of one: a UI test that the app opens, and a unit test that guards the iOS 18 minimum.
