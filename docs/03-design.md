@@ -93,6 +93,6 @@ reports data races as errors.
 
 - iPhone only, iOS 18.0 minimum, Swift 6 language mode, main actor by default
 - One app target, two test targets, one shared scheme named `ExpenseTracker`
-- GitHub Actions runs the quality gate, once the code is on GitHub
+- GitHub Actions runs the quality gate on every PR, with the same Xcode version as the Mac (27.2)
 - Anything newer than iOS 18 needs an `#available` check and a fallback, so we avoid it unless it is clearly worth it
 - Bundle ID: `com.example.ExpenseTracker` (placeholder, replace before TestFlight)
