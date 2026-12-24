@@ -23,3 +23,5 @@ None yet.
 - Starting the simulator took about 4 of the 6 minutes of each local check. Keep it running, and keep UI tests few.
 - SwiftData can behave differently between iOS versions. Test stages that change saving on the oldest version too,
   not only at the end of the feature.
+- A simulator showed a blank screen in dark mode, even in Apple's Settings app. Restarting the simulator fixed it. Before
+  looking for a bug, check whether another app has the same problem.

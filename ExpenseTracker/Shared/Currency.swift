@@ -1,3 +1,5 @@
+import Foundation
+
 /// A currency the app supports.
 ///
 /// Stored amounts depend on `decimals`, so the list is ours rather than the system's: iOS may use a different
@@ -38,5 +40,11 @@ nonisolated struct Currency: Hashable, Sendable {
     init?(code: String) {
         guard let currency = Self.supported.first(where: { $0.code == code }) else { return nil }
         self = currency
+    }
+
+    /// The name with its code, such as "US Dollar (USD)".
+    func displayName(locale: Locale = .current) -> String {
+        guard let name = locale.localizedString(forCurrencyCode: code) else { return code }
+        return "\(name) (\(code))"
     }
 }

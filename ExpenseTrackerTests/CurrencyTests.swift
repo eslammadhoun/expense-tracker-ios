@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import ExpenseTracker
@@ -16,5 +17,17 @@ struct CurrencyTests {
     @Test func listsEachCurrencyOnce() {
         #expect(Currency.supported.count == 20)
         #expect(Set(Currency.supported.map(\.code)).count == 20)
+    }
+
+    @Test func offersShekelFirst() {
+        #expect(Currency.supported.first?.code == "ILS")
+    }
+
+    @Test func everyCurrencyHasAName() {
+        let english = Locale(identifier: "en_US")
+        #expect(Currency(code: "USD")?.displayName(locale: english) == "US Dollar (USD)")
+        for currency in Currency.supported {
+            #expect(currency.displayName(locale: english).hasSuffix(" (\(currency.code))"))
+        }
     }
 }
