@@ -42,7 +42,7 @@ Folders are created when a feature needs them, not in advance.
 **Expense** (SwiftData `@Model`, a class because SwiftData requires it)
 
 - `id`, `createdAt`, `note`
-- `day`: calendar day
+- `day`: calendar day, stored as a number such as `20261224` so the database can sort and filter it
 - `category`: stored as text, exposed as an enum
 - `amountMinor`, `currencyCode`: what the user paid
 - `mainAmountMinor`: the amount in the main currency, used for all totals
@@ -64,7 +64,7 @@ There are no secrets in this app, so Keychain is not used.
 4. **An expense stores a calendar day, not a moment in time.** Otherwise one added late on 31 January could move to
    February when the user travels. The time zone matters only when choosing "today".
 5. **Protocols only at two boundaries**: the rate service and Face ID, because tests must not use the real ones.
-   `ExpenseStore` needs none; tests give it an in-memory database.
+   `ExpenseStore` needs none; tests give it an in-memory database, and can replace the date and the save step.
 6. **Exchange rates from Frankfurter** (`api.frankfurter.dev/v2`): free, no key, and dated rates.
    Checked on 2026-12-24 for all supported currencies. It offers no guarantee of staying up, so
    saved and typed rates are the fallback.
@@ -80,6 +80,7 @@ reports data races as errors.
 
 - `ExpenseStore` throws a typed error; the screen shows a message and keeps the user's input.
 - Autosave is off. Each action saves explicitly, and a failed save is rolled back.
+  For edits we also restore the old values ourselves, because iOS 18 keeps the edited ones in memory.
 - If the database cannot be opened, show an error screen. Never delete the data and start again.
 - The database schema is versioned from the first release, so updates can migrate existing data.
 

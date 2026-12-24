@@ -32,4 +32,15 @@ struct LocalDayTests {
         #expect([february, newYearsEve, newYear].sorted() == [newYearsEve, newYear, february])
         #expect(!newYearsEve.wholeMonth.contains(newYear))
     }
+
+    @Test func convertsToANumberAndBack() throws {
+        let day = try #require(LocalDay(year: 2026, month: 2, day: 5))
+        #expect(day.number == 20_260_205)
+        #expect(LocalDay(number: 20_260_205) == day)
+    }
+
+    @Test(arguments: [0, -20_260_205, 20_260_230, 20_261_301])
+    func rejectsNumbersThatAreNotDays(number: Int) {
+        #expect(LocalDay(number: number) == nil)
+    }
 }

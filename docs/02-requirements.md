@@ -35,7 +35,7 @@ Not included: accounts, cloud sync, bank connections, budgets, recurring expense
 
 ## Business rules
 
-1. An expense has an amount, currency, category and date, and an optional note.
+1. An expense has an amount, currency, category and date, and an optional note of up to 200 characters.
 2. The amount must be greater than zero, with no more decimal places than its currency allows
    (USD 2, JPY 0, KWD 3), and at most 999,999,999.
 3. Money is never stored or calculated as floating point (`Double`), because that causes rounding errors.

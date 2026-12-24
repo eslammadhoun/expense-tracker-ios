@@ -13,11 +13,12 @@ Status: **in use since Feature 1**
 
 - **While coding**: quick mode, without UI tests, on the newest iOS simulator (iPhone 17, iOS 27.2)
 - **Every PR**: all tests on GitHub, on the same simulator
+- **Stages that change how data is saved**: also the oldest supported version
 - **End of each feature, and before release**: all tests locally, and also on the oldest supported version (iPhone 13, iOS 18.4)
 
 ## By hand, for each feature
 
-- [ ] Real iPhone
+- [ ] Real iPhone, including once: the database cannot be read while the phone is locked
 - [ ] No internet
 - [ ] Bad input, and quick double taps
 - [ ] Close the app halfway through an action
