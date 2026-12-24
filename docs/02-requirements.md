@@ -37,16 +37,18 @@ Not included: accounts, cloud sync, bank connections, budgets, recurring expense
 
 1. An expense has an amount, currency, category and date, and an optional note.
 2. The amount must be greater than zero, with no more decimal places than its currency allows
-   (USD 2, JPY 0, KWD 3).
+   (USD 2, JPY 0, KWD 3), and at most 999,999,999.
 3. Money is never stored or calculated as floating point (`Double`), because that causes rounding errors.
 4. The date defaults to today. Future dates are not allowed.
 5. Categories are a fixed list: Food, Transport, Home, Bills, Health, Shopping, Fun, Other. Default: Other.
-6. The user picks one main currency on first launch. Totals and charts are shown in it.
+6. The user picks one main currency on first launch, with ILS preselected. Totals and charts are shown in it.
 7. A foreign expense keeps its original amount, the rate used and the converted amount.
    Later rate changes never alter past expenses.
 8. An expense belongs to the calendar day chosen when it was recorded, and travelling never changes it.
    Months are Gregorian calendar months.
 9. The list shows newest first.
+10. Supported currencies: ILS, USD, EUR, GBP, JPY, SAR, AED, KWD, BHD, OMR, QAR, JOD, EGP, IQD, TRY, CAD, AUD, CHF,
+    INR, CNY.
 
 ## When things go wrong
 

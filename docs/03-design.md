@@ -66,7 +66,7 @@ There are no secrets in this app, so Keychain is not used.
 5. **Protocols only at two boundaries**: the rate service and Face ID, because tests must not use the real ones.
    `ExpenseStore` needs none; tests give it an in-memory database.
 6. **Exchange rates from Frankfurter** (`api.frankfurter.dev/v2`): free, no key, and dated rates.
-   Checked on 2026-12-24 for EUR, JPY, KWD, SAR and EGP. It offers no guarantee of staying up, so
+   Checked on 2026-12-24 for all supported currencies. It offers no guarantee of staying up, so
    saved and typed rates are the fallback.
 7. **No third-party packages.** Swift Charts, LocalAuthentication and URLSession cover everything.
 

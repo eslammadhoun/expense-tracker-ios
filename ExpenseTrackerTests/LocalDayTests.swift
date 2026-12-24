@@ -1,0 +1,35 @@
+import Foundation
+import Testing
+
+@testable import ExpenseTracker
+
+struct LocalDayTests {
+    @Test func oneMomentIsADifferentDayInAnotherTimeZone() throws {
+        let moment = try Date("2026-01-31T22:30:00Z", strategy: .iso8601)
+        let jerusalem = try #require(TimeZone(identifier: "Asia/Jerusalem"))
+        #expect(LocalDay.today(now: moment, in: .gmt) == LocalDay(year: 2026, month: 1, day: 31))
+        #expect(LocalDay.today(now: moment, in: jerusalem) == LocalDay(year: 2026, month: 2, day: 1))
+    }
+
+    @Test(arguments: [
+        (2026, 2, 29), (2100, 2, 29), (2026, 4, 31), (2026, 13, 1), (2026, 0, 1), (2026, 1, 0), (0, 1, 1),
+    ])
+    func rejectsDaysThatDoNotExist(year: Int, month: Int, day: Int) {
+        #expect(LocalDay(year: year, month: month, day: day) == nil)
+    }
+
+    @Test(arguments: [(2026, 1, 31), (2026, 2, 28), (2028, 2, 29), (2000, 2, 29), (2026, 4, 30), (2026, 12, 31)])
+    func wholeMonthEndsOnItsLastDay(year: Int, month: Int, lastDay: Int) throws {
+        let days = try #require(LocalDay(year: year, month: month, day: 10)).wholeMonth
+        #expect(days.lowerBound == LocalDay(year: year, month: month, day: 1))
+        #expect(days.upperBound == LocalDay(year: year, month: month, day: lastDay))
+    }
+
+    @Test func sortsByYearThenMonthThenDay() throws {
+        let newYearsEve = try #require(LocalDay(year: 2026, month: 12, day: 31))
+        let newYear = try #require(LocalDay(year: 2027, month: 1, day: 1))
+        let february = try #require(LocalDay(year: 2027, month: 2, day: 1))
+        #expect([february, newYearsEve, newYear].sorted() == [newYearsEve, newYear, february])
+        #expect(!newYearsEve.wholeMonth.contains(newYear))
+    }
+}

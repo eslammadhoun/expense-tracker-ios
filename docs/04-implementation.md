@@ -5,7 +5,7 @@ Status: **Feature 1 in progress**. Each feature is planned with `/implement-feat
 ## Feature 1: Expenses
 
 - [x] 1. Xcode project with an empty screen, first tests and the GitHub check
-- [ ] 2. Money, Currency and LocalDay, with tests
+- [x] 2. Money, Currency and LocalDay, with tests
 - [ ] 3. Expense and ExpenseStore, with tests
 - [ ] 4. First launch: choose main currency
 - [ ] 5. List and empty state
