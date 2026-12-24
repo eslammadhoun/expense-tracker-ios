@@ -62,6 +62,11 @@ enum SchemaV1: VersionedSchema {
 }
 
 extension Expense {
+    /// Latest day first and, within a day, the most recently added first.
+    static var newestFirst: [SortDescriptor<Expense>] {
+        [SortDescriptor(\.dayNumber, order: .reverse), SortDescriptor(\.createdAt, order: .reverse)]
+    }
+
     /// Nil if the saved currency is unknown. Show that as a problem; don't guess an amount.
     var amount: Money? {
         Currency(code: currencyCode).map { Money(minorUnits: amountMinor, currency: $0) }

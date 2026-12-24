@@ -43,4 +43,18 @@ struct LocalDayTests {
     func rejectsNumbersThatAreNotDays(number: Int) {
         #expect(LocalDay(number: number) == nil)
     }
+
+    @Test(arguments: [
+        (20_261_225, 20_261_224), (20_260_301, 20_260_228), (20_280_301, 20_280_229), (20_270_101, 20_261_231),
+    ])
+    func findsThePreviousDay(number: Int, expected: Int) {
+        #expect(LocalDay(number: number)?.previous?.number == expected)
+    }
+
+    @Test func formatsTheSameDayItStores() throws {
+        let day = try #require(LocalDay(year: 2026, month: 12, day: 5))
+        #expect(day.formatted(locale: Locale(identifier: "en_US")) == "Dec 5, 2026")
+        // Saudi settings may use the Islamic calendar, but our days are always Gregorian.
+        #expect(day.formatted(locale: Locale(identifier: "en_SA@calendar=islamic")).contains("2026"))
+    }
 }

@@ -8,7 +8,7 @@ Status: **Feature 1 in progress**. Each feature is planned with `/implement-feat
 - [x] 2. Money, Currency and LocalDay, with tests
 - [x] 3. Expense and ExpenseStore, with tests
 - [x] 4. First launch: choose main currency
-- [ ] 5. List and empty state, with a Change currency button until the first expense
+- [x] 5. List and empty state, with a Change currency button until the first expense
 - [ ] 6. Add and edit form
 - [ ] 7. Delete with undo, and UI tests
 
