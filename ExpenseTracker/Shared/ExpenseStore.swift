@@ -1,5 +1,4 @@
 import Foundation
-import OSLog
 import SwiftData
 
 /// The only place that adds, edits or deletes expenses. Each call either saves completely or changes nothing.
@@ -43,7 +42,6 @@ final class ExpenseStore {
 
     func update(_ expense: Expense, with draft: ExpenseDraft) throws(Failure) {
         let restore = expense.apply(try checked(draft))
-        // On iOS 18, rollback leaves the edited values in memory, so the screen would show an amount that isn't saved.
         try saveOrUndo(alsoUndo: restore)
     }
 
@@ -65,12 +63,8 @@ final class ExpenseStore {
 
     private func saveOrUndo(alsoUndo restore: () -> Void = {}) throws(Failure) {
         do {
-            try save(context)
+            try context.saveOrUndo(using: save, alsoUndo: restore)
         } catch {
-            restore()
-            context.rollback()
-            Logger(subsystem: "ExpenseTracker", category: "ExpenseStore")
-                .error("Saving failed: \(error, privacy: .private)")
             throw .notSaved
         }
     }

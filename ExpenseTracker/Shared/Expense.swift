@@ -2,11 +2,12 @@ import Foundation
 import SwiftData
 
 typealias Expense = SchemaV1.Expense
+typealias AppSettings = SchemaV1.AppSettings
 
-/// The first released database layout. To change it, add a `SchemaV2` and a migration; don't edit this one.
+/// The first database layout. Once a version is released, don't edit it: add a `SchemaV2` and a migration.
 enum SchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
-    static var models: [any PersistentModel.Type] { [Expense.self] }
+    static var models: [any PersistentModel.Type] { [Expense.self, AppSettings.self] }
 
     /// A saved expense. Only `ExpenseStore` should create or change one.
     @Model
@@ -45,6 +46,17 @@ enum SchemaV1: VersionedSchema {
             return { [self] in
                 (note, dayNumber, categoryName, amountMinor, currencyCode, mainAmountMinor) = previous
             }
+        }
+    }
+
+    /// Settings that saved amounts depend on, kept with them in the database. There is at most one.
+    /// Only `MainCurrencyStore` should create or change it.
+    @Model
+    final class AppSettings {
+        var mainCurrencyCode: String
+
+        init(mainCurrencyCode: String) {
+            self.mainCurrencyCode = mainCurrencyCode
         }
     }
 }

@@ -48,7 +48,8 @@ Folders are created when a feature needs them, not in advance.
 - `mainAmountMinor`: the amount in the main currency, used for all totals
 - `rate`, `rateDate`: added with the currency feature, empty for main-currency expenses
 
-**Settings** (UserDefaults, not sensitive): main currency, app lock on or off.
+**AppSettings** (SwiftData, one record): main currency. It lives with the expenses because every total depends on it.
+**Preferences** (UserDefaults, not sensitive): app lock on or off.
 **Last rates** (JSON file in Application Support): kept for offline use.
 
 There are no secrets in this app, so Keychain is not used.
