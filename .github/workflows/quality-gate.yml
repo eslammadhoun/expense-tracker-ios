@@ -1,9 +1,9 @@
 name: Quality gate
 
+# No run after merging: a PR must be up to date with main, so the merged code has already been tested.
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch: # Adds a button to run it by hand
 
 permissions:
   contents: read
