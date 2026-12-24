@@ -33,6 +33,25 @@ nonisolated struct LocalDay: Hashable, Sendable {
         self.init(year: number / 10_000, month: number / 100 % 100, day: number % 100)
     }
 
+    /// The day's date for display, such as "22 Dec 2026".
+    func formatted(locale: Locale = .current) -> String {
+        // Any fixed time zone works, as long as the same one is used to create the date and to show it.
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        guard let date = calendar.date(from: DateComponents(year: year, month: month, day: day)) else {
+            return "\(year)-\(month)-\(day)"
+        }
+        return date.formatted(
+            Date.FormatStyle(date: .abbreviated, locale: locale, calendar: calendar, timeZone: .gmt))
+    }
+
+    /// Nil for the first supported day, 1 January of year 1.
+    var previous: LocalDay? {
+        if day > 1 { return LocalDay(year: year, month: month, day: day - 1) }
+        let (lastYear, lastMonth) = month > 1 ? (year, month - 1) : (year - 1, 12)
+        return LocalDay(year: lastYear, month: lastMonth, day: 1)?.wholeMonth.upperBound
+    }
+
     private init(uncheckedYear year: Int, month: Int, day: Int) {
         self.year = year
         self.month = month

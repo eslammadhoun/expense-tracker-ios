@@ -13,8 +13,8 @@ struct RootView: View {
         switch currencyStore.state {
         case .notChosen:
             CurrencyPickerView { try currencyStore.choose($0) }
-        case .chosen:
-            ExpenseListView()
+        case .chosen(let currency):
+            ExpenseListView(mainCurrency: currency) { try currencyStore.choose($0) }
         case .unreadable:
             DatabaseErrorView()
         }

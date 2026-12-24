@@ -1,4 +1,5 @@
 import Foundation
+import SQLite3
 import SwiftData
 import Testing
 
@@ -33,6 +34,31 @@ struct DatabaseTests {
             try damaged.write(to: file)
             #expect(throws: (any Error).self) { try Database.open(in: folder) }
             #expect(try Data(contentsOf: file) == damaged)
+        }
+    }
+
+    /// A newer version of the app could have saved values that this one doesn't know.
+    @Test func neverGuessesUnknownSavedValues() throws {
+        let shekel = try #require(Currency(code: "ILS"))
+        try withTemporaryFolder { folder in
+            do {
+                let container = try Database.open(in: folder)
+                try ExpenseStore(context: container.mainContext, mainCurrency: shekel)
+                    .add(ExpenseDraft(amount: Money(minorUnits: 1250, currency: shekel), day: .today()))
+            }
+            var file: OpaquePointer?
+            let path = folder.appending(path: "expenses.store").path(percentEncoded: false)
+            try #require(sqlite3_open(path, &file) == SQLITE_OK)
+            let change = "UPDATE ZEXPENSE SET ZCURRENCYCODE = 'XXX', ZCATEGORYNAME = 'pets', ZDAYNUMBER = 20260230"
+            #expect(sqlite3_exec(file, change, nil, nil, nil) == SQLITE_OK)
+            #expect(sqlite3_changes(file) == 1)
+            sqlite3_close(file)
+
+            let reopened = try Database.open(in: folder)
+            let expense = try #require(try reopened.mainContext.fetch(FetchDescriptor<Expense>()).first)
+            #expect(expense.amount == nil)
+            #expect(expense.category == .other)
+            #expect(ExpenseDay.groups(of: [expense]).first?.title(today: .today()) == "Unknown date")
         }
     }
 }

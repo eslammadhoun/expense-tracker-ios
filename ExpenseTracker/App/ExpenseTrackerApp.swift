@@ -3,7 +3,7 @@ import SwiftUI
 
 @main
 struct ExpenseTrackerApp: App {
-    private let database = Result { try Database.open(in: databaseFolder) }
+    private let database = Result { try openDatabase() }
 
     var body: some Scene {
         WindowGroup {
@@ -16,13 +16,16 @@ struct ExpenseTrackerApp: App {
         }
     }
 
-    private static var databaseFolder: URL {
+    private static func openDatabase() throws -> ModelContainer {
         #if DEBUG
             // UI tests use their own temporary database, so that they start empty and never touch real data.
-            if let name = ProcessInfo.processInfo.environment["UI_TEST_DATABASE"] {
-                return URL.temporaryDirectory.appending(path: name)
+            let environment = ProcessInfo.processInfo.environment
+            if let name = environment["UI_TEST_DATABASE"] {
+                let container = try Database.open(in: URL.temporaryDirectory.appending(path: name))
+                if environment["UI_TEST_SAMPLE_DATA"] != nil { try SampleData.add(to: container.mainContext) }
+                return container
             }
         #endif
-        return Database.defaultFolder
+        return try Database.open()
     }
 }
