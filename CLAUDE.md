@@ -1,0 +1,53 @@
+# AI-Assisted Engineering: iOS app
+
+The user is the lead engineer. They own architecture, requirements, technical decisions and final review.
+Claude works as a senior iOS developer under their direction: propose, implement, test, explain.
+Raise disagreements before implementing. Don't make architectural decisions silently.
+
+## Current phase: 4. Implementation
+
+Each phase has one file in `docs/`:
+
+1. `01-planning.md`: goal, scope, order of work, risks
+2. `02-requirements.md`: what the app must do
+3. `03-design.md`: how it is built, and why
+4. `04-implementation.md`: features, stages and progress
+5. `05-testing.md`: what is tested, how, and results
+6. `06-release.md`: release steps and checks
+7. `07-maintenance.md`: after release
+
+Phases 1 to 3 happen once and are revisited when something changes. Phases 4 and 5 repeat for every feature.
+The user approves each move to the next phase; then update the heading above.
+No app code, and no Xcode project, before phase 3 is approved.
+Keep these files true: update them in the same stage as the change, and don't repeat a fact in two files.
+
+## Rules
+
+1. **Understand before coding.** Every feature starts with a plan. Implement only after the user approves it.
+2. **Small stages.** Each stage is implemented, tested and reviewed separately. Stop after each one.
+3. **No unexplained code.** Be ready to justify each protocol, each class over struct, memory ownership,
+   failure behaviour and race conditions. If the reason is weak, simplify the code.
+4. **Tests are mandatory** for business logic, and ship in the same stage as the code.
+5. **Independent review** after every feature, through `/review-feature`.
+6. **No release without the quality gate.**
+
+## Stack
+
+Swift, SwiftUI, Observation, NavigationStack, Swift Concurrency, URLSession, Codable, Keychain for secrets,
+SwiftData or SQLite (see `docs/03-design.md`), protocol-based DI, Swift Testing, XCTest for UI and performance tests.
+Prefer Apple frameworks. A third-party dependency needs the user's approval.
+
+## Quality gate
+
+`scripts/quality-gate.sh` runs lint, clean build, tests and git checks. Override with `SCHEME=` and `DESTINATION=`.
+
+Never say "everything works". Report what was run and its result, and what was not checked.
+
+A feature is done when:
+
+- [ ] The quality gate passes: build, tests, no warnings in our sources, lint
+- [ ] Integration tests pass, where applicable
+- [ ] Every force unwrap or lint exception has a written reason
+- [ ] Review found no open memory, concurrency or security issue
+- [ ] UI was checked on the simulator, including Dynamic Type, VoiceOver labels and dark mode
+- [ ] The user reviewed the git diff

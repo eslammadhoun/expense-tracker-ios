@@ -1,0 +1,22 @@
+# 7. Maintenance
+
+Status: **not started**
+
+## Routine
+
+- **Crashes**: check Xcode Organizer after each release.
+- **Bugs**: reproduce, write a failing test, fix, run the quality gate, release.
+- **New iOS version**: run all tests on the beta before it ships.
+- **Exchange-rate service**: check it still works before each release.
+
+## Known issues
+
+None yet.
+
+## Ideas for later
+
+- Custom categories, budgets, recurring expenses, export, widgets, iCloud sync, Arabic
+
+## Lessons for the next project
+
+- Running three simulators at once overloaded the Mac. Use one at a time.
