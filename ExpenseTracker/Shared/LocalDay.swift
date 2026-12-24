@@ -25,6 +25,14 @@ nonisolated struct LocalDay: Hashable, Sendable {
         )
     }
 
+    /// The day as one number that sorts correctly, such as 20261224.
+    var number: Int { year * 10_000 + month * 100 + day }
+
+    /// Nil if the number is not a real day.
+    init?(number: Int) {
+        self.init(year: number / 10_000, month: number / 100 % 100, day: number % 100)
+    }
+
     private init(uncheckedYear year: Int, month: Int, day: Int) {
         self.year = year
         self.month = month
