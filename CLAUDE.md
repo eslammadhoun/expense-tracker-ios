@@ -50,7 +50,14 @@ Prefer Apple frameworks. A third-party dependency needs the user's approval.
 
 ## Quality gate
 
-`scripts/quality-gate.sh` runs lint, clean build, tests and git checks. Override with `SCHEME=` and `DESTINATION=`.
+`scripts/quality-gate.sh` runs lint, clean build, all tests and git checks. Override with `SCHEME=` and `DESTINATION=`.
+`--quick` builds only what changed and skips UI tests.
+
+- **During a stage and before opening a PR**: quick mode locally
+- **Every PR**: the full gate on GitHub, required before merging
+- **UI test changes, and the end of a feature**: the full gate locally too
+
+The script leaves its simulator running to save time. Run one simulator at a time; this Mac has little memory.
 
 Never say "everything works". Report what was run and its result, and what was not checked.
 

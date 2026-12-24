@@ -1,6 +1,6 @@
 # 5. Testing
 
-Status: **plan is a draft; nothing tested yet**
+Status: **in use since Feature 1**
 
 ## Automated
 
@@ -11,8 +11,9 @@ Status: **plan is a draft; nothing tested yet**
 
 ## Where tests run
 
-- **Every stage**: newest iOS simulator (iPhone 17, iOS 27.2)
-- **End of each feature, and before release**: also the oldest supported version (iPhone 13, iOS 18.4)
+- **While coding**: quick mode, without UI tests, on the newest iOS simulator (iPhone 17, iOS 27.2)
+- **Every PR**: all tests on GitHub, on the same simulator
+- **End of each feature, and before release**: all tests locally, and also on the oldest supported version (iPhone 13, iOS 18.4)
 
 ## By hand, for each feature
 

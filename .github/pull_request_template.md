@@ -4,7 +4,8 @@ Closes #
 
 ## How it was tested
 
-- [ ] `scripts/quality-gate.sh` passes
+- [ ] `scripts/quality-gate.sh --quick` passes locally
+- [ ] The full gate passes in GitHub Actions
 
 ## Not checked
 
