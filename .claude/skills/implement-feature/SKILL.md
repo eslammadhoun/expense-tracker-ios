@@ -27,7 +27,8 @@ finish that phase first. Then present:
 5. Report: what changed, key decisions and why, gate output, and what was not verified.
 6. Explain the key code in plain English for someone new to Swift, then ask 2 or 3 short questions about it.
 
-**Stop for the user's review before the next stage.** Commit only when the user asks.
+**Stop for the user's review before the next stage.** Work on a branch for the stage's issue and open a PR
+as described in `CLAUDE.md`. The user merges it.
 
 ## 3. Finish
 

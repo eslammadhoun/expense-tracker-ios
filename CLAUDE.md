@@ -31,6 +31,17 @@ Keep these files true: update them in the same stage as the change, and don't re
 5. **Independent review** after every feature, through `/review-feature`.
 6. **No release without the quality gate.**
 
+## GitHub workflow
+
+- `main` always works. Never push to it directly; every change goes through a pull request.
+- One issue, one short-lived branch and one PR per stage. Branch names: `feature/`, `fix/`, `docs/` or `chore/`.
+- Commit messages and PR titles: `feat:`, `fix:`, `docs:`, `test:`, `refactor:` or `chore:`, then a short summary.
+- Fill in the PR template, including what was not checked. Add screenshots for UI changes.
+- **Only the user merges.** Their merge is their approval. Never merge or turn on auto-merge.
+- PRs are squash-merged. Releases are tags on `main`, such as `v1.0.0`.
+- Claude may commit, push branches and open PRs for approved stages without asking each time.
+- The repository is public: no secrets, personal data or private email addresses.
+
 ## Stack
 
 Swift, SwiftUI, Observation, NavigationStack, Swift Concurrency, URLSession, Codable, Keychain for secrets,
