@@ -1,0 +1,61 @@
+import Foundation
+
+/// A Gregorian calendar day with no time or time zone, so it never shifts when the user travels.
+nonisolated struct LocalDay: Hashable, Sendable {
+    let year: Int
+    let month: Int
+    let day: Int
+
+    /// Nil if the day does not exist, such as 30 February.
+    init?(year: Int, month: Int, day: Int) {
+        guard (1...9999).contains(year), (1...12).contains(month),
+            (1...Self.numberOfDays(inMonth: month, year: year)).contains(day)
+        else { return nil }
+        self.init(uncheckedYear: year, month: month, day: day)
+    }
+
+    /// The day it is at `date` in the given time zone.
+    init(_ date: Date, in timeZone: TimeZone) {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        self.init(
+            uncheckedYear: calendar.component(.year, from: date),
+            month: calendar.component(.month, from: date),
+            day: calendar.component(.day, from: date)
+        )
+    }
+
+    private init(uncheckedYear year: Int, month: Int, day: Int) {
+        self.year = year
+        self.month = month
+        self.day = day
+    }
+
+    static func today(now: Date = .now, in timeZone: TimeZone = .current) -> LocalDay {
+        LocalDay(now, in: timeZone)
+    }
+
+    /// The first to the last day of this day's month.
+    var wholeMonth: ClosedRange<LocalDay> {
+        let first = LocalDay(uncheckedYear: year, month: month, day: 1)
+        let last = LocalDay(
+            uncheckedYear: year, month: month, day: Self.numberOfDays(inMonth: month, year: year))
+        return first...last
+    }
+
+    private static func numberOfDays(inMonth month: Int, year: Int) -> Int {
+        switch month {
+        case 2:
+            let isLeapYear = (year.isMultiple(of: 4) && !year.isMultiple(of: 100)) || year.isMultiple(of: 400)
+            return isLeapYear ? 29 : 28
+        case 4, 6, 9, 11: return 30
+        default: return 31
+        }
+    }
+}
+
+nonisolated extension LocalDay: Comparable {
+    static func < (lhs: LocalDay, rhs: LocalDay) -> Bool {
+        (lhs.year, lhs.month, lhs.day) < (rhs.year, rhs.month, rhs.day)
+    }
+}

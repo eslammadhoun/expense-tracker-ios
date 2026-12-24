@@ -72,7 +72,7 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		E70000000000000000000002 /* Main */ = {
+		E70000000000000000000002 = {
 			isa = PBXGroup;
 			children = (
 				E70000000000000000000102 /* ExpenseTracker */,
@@ -97,7 +97,7 @@
 /* Begin PBXNativeTarget section */
 		E70000000000000000000100 /* ExpenseTracker */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = E70000000000000000000106;
+			buildConfigurationList = E70000000000000000000106 /* Build configuration list for PBXNativeTarget "ExpenseTracker" */;
 			buildPhases = (
 				E70000000000000000000103 /* Sources */,
 				E70000000000000000000104 /* Frameworks */,
@@ -117,7 +117,7 @@
 		};
 		E70000000000000000000200 /* ExpenseTrackerTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = E70000000000000000000206;
+			buildConfigurationList = E70000000000000000000206 /* Build configuration list for PBXNativeTarget "ExpenseTrackerTests" */;
 			buildPhases = (
 				E70000000000000000000203 /* Sources */,
 				E70000000000000000000204 /* Frameworks */,
@@ -138,7 +138,7 @@
 		};
 		E70000000000000000000300 /* ExpenseTrackerUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = E70000000000000000000306;
+			buildConfigurationList = E70000000000000000000306 /* Build configuration list for PBXNativeTarget "ExpenseTrackerUITests" */;
 			buildPhases = (
 				E70000000000000000000303 /* Sources */,
 				E70000000000000000000304 /* Frameworks */,
@@ -175,7 +175,7 @@
 					};
 				};
 			};
-			buildConfigurationList = E70000000000000000000004;
+			buildConfigurationList = E70000000000000000000004 /* Build configuration list for PBXProject "ExpenseTracker" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -334,7 +334,10 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.ExpenseTracker;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -351,7 +354,10 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.ExpenseTracker;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -395,7 +401,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		E70000000000000000000004 /* Build configuration list */ = {
+		E70000000000000000000004 /* Build configuration list for PBXProject "ExpenseTracker" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				E70000000000000000000005 /* Debug */,
@@ -404,7 +410,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		E70000000000000000000106 /* Build configuration list */ = {
+		E70000000000000000000106 /* Build configuration list for PBXNativeTarget "ExpenseTracker" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				E70000000000000000000107 /* Debug */,
@@ -413,7 +419,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		E70000000000000000000206 /* Build configuration list */ = {
+		E70000000000000000000206 /* Build configuration list for PBXNativeTarget "ExpenseTrackerTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				E70000000000000000000207 /* Debug */,
@@ -422,7 +428,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		E70000000000000000000306 /* Build configuration list */ = {
+		E70000000000000000000306 /* Build configuration list for PBXNativeTarget "ExpenseTrackerUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				E70000000000000000000307 /* Debug */,
