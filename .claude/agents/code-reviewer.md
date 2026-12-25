@@ -11,7 +11,9 @@ related code you need. Also read `CLAUDE.md`, `.claude/rules/` and, if present, 
 Look for:
 - Logic errors, missed requirements and unhandled edge cases.
 - Race conditions, actor reentrancy, isolation mistakes, unsafe `Sendable`, ignored cancellation.
-- Swallowed errors, and failures the user never sees.
+- Swallowed errors, and failures the user never sees. A failed read must not look like an empty list (`@Query` reports it
+  only through `fetchError`).
+- Behaviour that differs on the oldest supported iOS version.
 - Unjustified force unwraps or lint exceptions.
 - Missing tests, or tests that would still pass if the code were broken.
 - Accessibility and localization gaps.

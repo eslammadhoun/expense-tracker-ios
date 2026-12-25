@@ -1,0 +1,36 @@
+name: Oldest iOS
+
+# Some crashes happen only on older versions. Apple no longer offers iOS 18 for download, and only GitHub's macOS 15
+# machines still have it, until November 2027. They have an older Xcode, so this adds to the quality gate and does not
+# replace it. It is not required for merging, but look at the result before you merge.
+on:
+  pull_request:
+    paths: ["**/*.swift", "**/*.pbxproj", ".github/workflows/oldest-ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  oldest-ios:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+      # On a new machine xcodebuild finds no simulators until this has started their service.
+      - run: xcrun simctl list runtimes && xcrun simctl bootstatus "$(xcrun simctl list devices 'iOS 18.5' available --json | jq -r '[.devices[][] | select(.name == "iPhone 16e")][0].udid')" -b
+      - run: >
+          xcodebuild test -project ExpenseTracker.xcodeproj -scheme ExpenseTracker
+          -destination "platform=iOS Simulator,name=iPhone 16e,OS=18.5"
+          -derivedDataPath build/DerivedData -test-timeouts-enabled YES -resultBundlePath build/oldest.xcresult
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: oldest-ios-results
+          path: build/oldest.xcresult

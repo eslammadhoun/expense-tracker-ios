@@ -47,9 +47,9 @@ xc() {
 }
 
 # xcodebuild shuts down a simulator that it started itself, and starting one takes minutes. Starting it here
-# keeps it running for the next check. It starts while the app builds. GitHub's machines are used only once.
+# keeps it running for the next check. It starts while the app builds.
 simulator=""
-if [ -z "${CI:-}" ] && [[ "$DESTINATION" == *name=* ]]; then
+if [[ "$DESTINATION" == *name=* ]]; then
     name=$(echo "$DESTINATION" | sed -nE 's/.*name=([^,]+).*/\1/p')
     os=$(echo "$DESTINATION" | sed -nE 's/.*OS=([^,]+).*/\1/p')
     simulator=$(xcrun simctl list devices available --json | jq -r --arg name "$name" --arg os "${os:-latest}" '
