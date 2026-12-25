@@ -21,7 +21,7 @@ finish that phase first. Then present:
 ## 2. Implement one stage
 
 1. Write the code and its tests. Stay within the approved plan; if the plan proves wrong, stop and say so.
-2. Run `scripts/quality-gate.sh --quick` and fix the causes of failures. Run the full gate if UI tests changed.
+2. Run `scripts/quality-gate.sh --quick` and fix the causes of failures. Also run the UI tests that changed.
 3. For UI stages, run the app on the simulator and look at the result.
 4. Update `docs/04-implementation.md`, and `docs/05-testing.md` if the test plan or results changed.
 5. Report: what changed, key decisions and why, gate output, and what was not verified.

@@ -11,10 +11,10 @@ Status: **in use since Feature 1**
 
 ## Where tests run
 
-- **While coding**: quick mode, without UI tests, on the newest iOS simulator (iPhone 17, iOS 27.2)
+- **While coding**: quick mode, plus only the UI tests being changed, on the newest iOS simulator (iPhone 17, iOS 27.2)
 - **Every PR**: all tests on GitHub, on the same simulator
-- **Stages that change how data is saved**: also the oldest supported version
-- **End of each feature, and before release**: all tests locally, and also on the oldest supported version (iPhone 13, iOS 18.4)
+- **Stages that change how data is saved**: also the unit tests on the oldest supported version
+- **End of each feature, and before release**: all tests locally on the oldest supported version (iPhone 13, iOS 18.4)
 
 ## By hand, for each feature
 
