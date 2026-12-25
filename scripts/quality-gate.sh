@@ -1,11 +1,9 @@
 #!/bin/bash
 # Lint, build, tests and git checks. Any failure exits non-zero.
-# Usage: [SCHEME=App] [DESTINATION='platform=iOS Simulator,name=iPhone 17,OS=latest'] scripts/quality-gate.sh [--quick | --without-ui | --only-ui]
+# Usage: [SCHEME=App] [DESTINATION='platform=iOS Simulator,name=iPhone 17,OS=latest'] scripts/quality-gate.sh [--quick]
 #
 # --quick builds only what changed and skips the Release build and UI tests. It can miss warnings in files that were not rebuilt,
 # so it does not replace the full gate, which GitHub runs on every PR.
-#
-# --without-ui and --only-ui split the full gate in two, so that GitHub can run both halves at the same time.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 ROOT=$(pwd -P)
@@ -13,11 +11,8 @@ OUT=build/quality-gate
 DESTINATION=${DESTINATION:-platform=iOS Simulator,name=iPhone 17,OS=latest}
 
 quick=false
-part=all
 case "${1:-}" in
     --quick) quick=true ;;
-    --without-ui) part=without-ui ;;
-    --only-ui) part=only-ui ;;
     "") ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
 esac
@@ -52,9 +47,9 @@ xc() {
 }
 
 # xcodebuild shuts down a simulator that it started itself, and starting one takes minutes. Starting it here
-# keeps it running for the next check. It starts while the app builds. GitHub's machines are used only once.
+# keeps it running for the next check. It starts while the app builds.
 simulator=""
-if [ -z "${CI:-}" ] && [[ "$DESTINATION" == *name=* ]]; then
+if [[ "$DESTINATION" == *name=* ]]; then
     name=$(echo "$DESTINATION" | sed -nE 's/.*name=([^,]+).*/\1/p')
     os=$(echo "$DESTINATION" | sed -nE 's/.*OS=([^,]+).*/\1/p')
     simulator=$(xcrun simctl list devices available --json | jq -r --arg name "$name" --arg os "${os:-latest}" '
@@ -73,8 +68,6 @@ if $quick; then
     build=(build-for-testing)
     tests=("-only-testing:${SCHEME}Tests")
 fi
-[ $part != without-ui ] || tests=("-only-testing:${SCHEME}Tests")
-[ $part != only-ui ] || tests=("-only-testing:${SCHEME}UITests")
 
 # Clean, because incremental builds do not repeat warnings for unchanged files.
 step "Build ($SCHEME, $DESTINATION)"
@@ -86,7 +79,7 @@ warnings=$(grep -F "$ROOT/" "$OUT/build.log" | grep -F ' warning: ' | grep -vF "
 [ -z "$warnings" ] || { echo "$warnings"; fail "compiler warnings"; }
 
 # The App Store gets the Release configuration, which can fail even when Debug builds.
-if ! $quick && [ $part != only-ui ]; then
+if ! $quick; then
     step "Build Release"
     xc build -configuration Release ONLY_ACTIVE_ARCH=YES >"$OUT/release.log" 2>&1 || {
         grep -E 'error:' "$OUT/release.log" | sort -u | head -30
@@ -117,10 +110,6 @@ git status --short
 if $quick; then
     echo "$fingerprint" >build/quick-passed
     echo "QUICK CHECK PASSED. Not run: UI tests, a clean build and the Release build. The full gate runs on GitHub."
-    exit 0
-fi
-if [ $part != all ]; then
-    echo "HALF OF THE GATE PASSED ($part)."
     exit 0
 fi
 echo "$fingerprint" >build/gate-passed

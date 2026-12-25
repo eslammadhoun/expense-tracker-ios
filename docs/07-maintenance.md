@@ -29,3 +29,5 @@ None yet.
 - After a macOS update the Mac stays busy for a while. Wait before running checks.
 - An older iOS can crash on code that works on the newest one. The iOS 18.4 run found a Swift bug that crashed the app
   when our stores were freed. Run every test there before calling a feature finished.
+- Running UI tests in their own job on GitHub was slower (17 minutes instead of 12) and less reliable: each job starts
+  a new simulator, and the first app launch on it can time out. Fewer UI tests is what saves time.
