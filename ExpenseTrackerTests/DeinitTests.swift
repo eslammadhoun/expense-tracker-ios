@@ -12,6 +12,7 @@ final class DeinitTests: XCTestCase {
         for _ in 0..<100 {
             _ = MainCurrencyStore(context: container.mainContext)
             _ = ExpenseStore(context: container.mainContext, mainCurrency: Currency.supported[0])
+            _ = UndoableDelete()
         }
     }
 }

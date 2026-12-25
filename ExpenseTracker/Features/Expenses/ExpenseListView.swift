@@ -8,22 +8,8 @@ struct ExpenseListView: View {
     @Query(sort: Expense.newestFirst, animation: .default) private var expenses: [Expense]
     @State private var today = LocalDay.today()
     @State private var sheet: Sheet?
-    /// The latest deleted expense, while it can still be brought back.
-    @State private var deleted: DeletedExpense?
-    @State private var failedAction: FailedAction?
+    @State private var deletion = UndoableDelete()
     @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
-
-    private enum FailedAction {
-        case delete, undo
-    }
-
-    /// Undo disappears after a while. The countdown starts again whenever one of these changes.
-    private struct UndoCountdown: Equatable {
-        static let length = Duration.seconds(10)
-
-        let expense: UUID?
-        let isPaused: Bool
-    }
 
     /// One value, because only one sheet can be open at a time.
     private enum Sheet: Identifiable {
@@ -56,7 +42,8 @@ struct ExpenseListView: View {
                             .swipeActions {
                                 // Red but without the destructive role, which removes the row before we know
                                 // whether deleting worked.
-                                Button("Delete", systemImage: "trash") { delete(expense) }.tint(.red)
+                                Button("Delete", systemImage: "trash") { deletion.delete(expense, from: store) }.tint(
+                                    .red)
                             }
                         }
                     }
@@ -66,9 +53,11 @@ struct ExpenseListView: View {
                 if expenses.isEmpty { emptyState }
             }
             .safeAreaInset(edge: .bottom) {
-                if deleted != nil { UndoBar(undo: undoDelete, dismiss: { deleted = nil }) }
+                if deletion.canUndo {
+                    UndoBar(undo: { deletion.undo(in: store) }, dismiss: deletion.forget)
+                }
             }
-            .animation(.default, value: deleted?.id)
+            .animation(.default, value: deletion.deleted?.id)
             .navigationTitle("Expenses")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
@@ -85,54 +74,28 @@ struct ExpenseListView: View {
             case .changeCurrency:
                 CurrencyPickerView(current: store.mainCurrency, cancel: { self.sheet = nil }) { currency in
                     try changeCurrency(currency)
-                    deleted = nil
+                    deletion.forget()
                     self.sheet = nil
                 }
             }
         }
         .alert(
-            failedAction == .undo ? "Couldn’t Bring It Back" : "Couldn’t Delete This Expense",
-            isPresented: Binding {
-                failedAction != nil
-            } set: {
-                if !$0 { failedAction = nil }
-            }
+            deletion.failure == .undo ? "Couldn’t Bring It Back" : "Couldn’t Delete This Expense",
+            isPresented: $deletion.isShowingFailure
         ) {
         } message: {
-            Text(failedAction == .undo ? "Tap Undo to try again." : "Nothing was changed. Please try again.")
+            Text(deletion.failure == .undo ? "Tap Undo to try again." : "Nothing was changed. Please try again.")
         }
-        // Listening takes longer than looking, so with VoiceOver on Undo stays until it is dismissed.
-        .task(id: UndoCountdown(expense: deleted?.id, isPaused: isVoiceOverOn || failedAction != nil)) {
-            guard deleted != nil, !isVoiceOverOn, failedAction == nil else { return }
-            do {
-                try await Task.sleep(for: UndoCountdown.length)
-                deleted = nil
-            } catch {
-                // Cancelled because the countdown started again or the screen closed. There is nothing to do.
-            }
+        .task(id: deletion.countdown(isVoiceOverOn: isVoiceOverOn)) {
+            await deletion.expire(deletion.countdown(isVoiceOverOn: isVoiceOverOn))
+        }
+        .onChange(of: deletion.deleted?.id) { _, id in
+            guard id != nil else { return }
+            AccessibilityNotification.Announcement(String(localized: "Expense deleted. You can undo this.")).post()
         }
         // iOS sends this at midnight and when the time zone changes, or when the app returns after either.
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             today = .today()
-        }
-    }
-
-    private func delete(_ expense: Expense) {
-        do {
-            deleted = try store.delete(expense)
-            AccessibilityNotification.Announcement(String(localized: "Expense deleted. You can undo this.")).post()
-        } catch {
-            failedAction = .delete
-        }
-    }
-
-    private func undoDelete() {
-        guard let expense = deleted else { return }
-        do {
-            try store.restore(expense)
-            deleted = nil
-        } catch {
-            failedAction = .undo
         }
     }
 

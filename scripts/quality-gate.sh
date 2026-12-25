@@ -47,9 +47,10 @@ xc() {
 }
 
 # xcodebuild shuts down a simulator that it started itself, and starting one takes minutes. Starting it here
-# keeps it running for the next check. It starts while the app builds.
+# keeps it running for the next check. It starts while the app builds. Not on GitHub,
+# where doing both at once made the build take 8 minutes instead of 1.
 simulator=""
-if [[ "$DESTINATION" == *name=* ]]; then
+if [ -z "${CI:-}" ] && [[ "$DESTINATION" == *name=* ]]; then
     name=$(echo "$DESTINATION" | sed -nE 's/.*name=([^,]+).*/\1/p')
     os=$(echo "$DESTINATION" | sed -nE 's/.*OS=([^,]+).*/\1/p')
     simulator=$(xcrun simctl list devices available --json | jq -r --arg name "$name" --arg os "${os:-latest}" '
