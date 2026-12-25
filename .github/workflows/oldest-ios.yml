@@ -23,6 +23,8 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v7
+      # On a new machine xcodebuild finds no simulators until this has started their service.
+      - run: xcrun simctl list runtimes && xcrun simctl bootstatus "$(xcrun simctl list devices 'iOS 18.5' available --json | jq -r '[.devices[][] | select(.name == "iPhone 16e")][0].udid')" -b
       - run: >
           xcodebuild test -project ExpenseTracker.xcodeproj -scheme ExpenseTracker
           -destination "platform=iOS Simulator,name=iPhone 16e,OS=18.5"
