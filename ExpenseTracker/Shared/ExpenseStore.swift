@@ -32,6 +32,10 @@ final class ExpenseStore {
         self.save = save
     }
 
+    // Looks unnecessary, but without it the app can crash on iOS 18, where a Swift bug affects the automatic one.
+    // `DeinitTests` checks this.
+    nonisolated deinit {}
+
     @discardableResult
     func add(_ draft: ExpenseDraft) throws(Failure) -> Expense {
         let expense = Expense(try checked(draft), createdAt: .now)

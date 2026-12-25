@@ -38,6 +38,10 @@ final class MainCurrencyStore {
         }
     }
 
+    // Looks unnecessary, but without it the app can crash on iOS 18, where a Swift bug affects the automatic one.
+    // `DeinitTests` checks this.
+    nonisolated deinit {}
+
     /// Saves the choice. It can be changed only while there are no expenses.
     func choose(_ currency: Currency) throws(Failure) {
         guard state != .chosen(currency) else { return }
