@@ -82,13 +82,16 @@ reports data races as errors.
 - `ExpenseStore` throws a typed error; the screen shows a message and keeps the user's input.
 - Autosave is off. Each action saves explicitly, and a failed save is rolled back.
   For edits we also restore the old values ourselves, because iOS 18 keeps the edited ones in memory.
-- If the database cannot be opened, show an error screen. Never delete the data and start again.
+- If the database cannot be opened or read, show an error screen. Never delete the data and start again.
+- If the files cannot be protected, the app does not open them: privacy comes before access here.
 - The database schema is versioned from the first release, so updates can migrate existing data.
 
 ## Privacy
 
-- The database file uses iOS file protection (encrypted while the phone is locked).
-- Rate requests contain currency codes only. Nothing about expenses is logged.
+- The database files use iOS file protection (encrypted while the phone is locked). It is set on each file after
+  opening, because SwiftData may choose a weaker one than the folder has.
+- Rate requests contain currency codes only. Logs name the kind of error; its details, which could contain expenses,
+  are hidden.
 - The app lock hides content; it does not add encryption.
 
 ## Project settings

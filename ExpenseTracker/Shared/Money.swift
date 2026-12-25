@@ -48,6 +48,8 @@ nonisolated extension Money {
     /// The largest amount for one expense, in whole units. It catches typing accidents and keeps totals within `Int`.
     static let largestAmount = 999_999_999
 
+    var isTooLarge: Bool { minorUnits > Self.largestAmount * Self.minorUnitsPerWhole(currency) }
+
     /// Reads an amount typed by the user.
     ///
     /// Thousands separators are rejected, because "1,234" means different amounts in different countries.
@@ -85,9 +87,8 @@ nonisolated extension Money {
 
         let padding = Array(repeating: 0, count: currency.decimals - fraction.count)
         let minorUnits = (significantWhole + fraction + padding).reduce(0) { $0 * 10 + $1 }
-        guard minorUnits <= Self.largestAmount * Self.minorUnitsPerWhole(currency) else { throw .tooLarge }
-
         self.init(minorUnits: minorUnits, currency: currency)
+        guard !isTooLarge else { throw .tooLarge }
     }
 
     private static func minorUnitsPerWhole(_ currency: Currency) -> Int {

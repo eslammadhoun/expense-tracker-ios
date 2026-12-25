@@ -39,7 +39,8 @@ Not included: accounts, cloud sync, bank connections, budgets, recurring expense
 2. The amount must be greater than zero, with no more decimal places than its currency allows
    (USD 2, JPY 0, KWD 3), and at most 999,999,999.
 3. Money is never stored or calculated as floating point (`Double`), because that causes rounding errors.
-4. The date defaults to today. Future dates are not allowed.
+4. The date defaults to today. Future dates are not allowed, except that an edited expense may keep
+   its saved date, which can be in the future after travelling west.
 5. Categories are a fixed list: Food, Transport, Home, Bills, Health, Shopping, Fun, Other. Default: Other.
 6. The user picks one main currency on first launch, with ILS preselected. Totals and charts are shown in it.
 7. A foreign expense keeps its original amount, the rate used and the converted amount.
@@ -53,6 +54,7 @@ Not included: accounts, cloud sync, bank connections, budgets, recurring expense
 ## When things go wrong
 
 - **Invalid amount**: Save is disabled and the reason is shown.
+- **Reading fails**: say so. Never show it as an empty list.
 - **Saving fails**: show an error and keep what the user typed.
 - **Accidental delete**: offer Undo.
 - **Closing a half-filled form**: ask before discarding.

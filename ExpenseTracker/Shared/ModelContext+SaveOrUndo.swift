@@ -12,8 +12,7 @@ extension ModelContext {
         } catch {
             restore()
             rollback()
-            Logger(subsystem: "ExpenseTracker", category: "Database")
-                .error("Saving failed: \(error, privacy: .private)")
+            Logger.database.failure("Saving", error)
             throw error
         }
     }

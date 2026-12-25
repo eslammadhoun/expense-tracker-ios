@@ -2,8 +2,9 @@ import XCTest
 
 final class ExpenseFormUITests: XCTestCase {
     @MainActor
-    private func launch(withSampleData: Bool = false) -> XCUIApplication {
+    private func launch(withSampleData: Bool = false, arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
+        app.launchArguments = arguments
         app.launchEnvironment["UI_TEST_DATABASE"] = UUID().uuidString
         if withSampleData { app.launchEnvironment["UI_TEST_SAMPLE_DATA"] = "1" }
         app.launch()
@@ -36,9 +37,14 @@ final class ExpenseFormUITests: XCTestCase {
 
     @MainActor
     func testEditingAnExpense() {
-        let app = launch(withSampleData: true)
+        // A phone set to the Buddhist calendar, where 2026 is 2569. The app must still use Gregorian dates.
+        let app = launch(withSampleData: true, arguments: ["-AppleLocale", "en_US@calendar=buddhist"])
         XCTAssertTrue(expense(app, containing: "Lunch with Dana").waitForExistence(timeout: 30))
         expense(app, containing: "Lunch with Dana").tap()
+        let year = Calendar(identifier: .gregorian).component(.year, from: .now)
+        let date = app.datePickers.buttons.matching(
+            NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", "\(year)", "\(year)"))
+        XCTAssertTrue(date.firstMatch.waitForExistence(timeout: 10), app.datePickers.firstMatch.debugDescription)
 
         let amount = app.textFields["Amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: 10))

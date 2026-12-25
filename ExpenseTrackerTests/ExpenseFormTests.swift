@@ -112,10 +112,39 @@ struct ExpenseFormTests {
 
     @Test func refusesAFutureDay() throws {
         let tomorrow = try #require(LocalDay(year: 2026, month: 12, day: 26))
-        let form = ExpenseForm(editing: expense(day: tomorrow), currency: shekel, today: today, locale: english)
+        var form = newForm(amount: "5")
+        #expect(form.latestDay(today: today) == today)
+        form.input.day = tomorrow
         #expect(form.dayProblem(today: today) == "The date can’t be in the future.")
         #expect(form.draft(today: today, locale: english) == nil)
         #expect(form.dayProblem(today: tomorrow) == nil)
+    }
+
+    /// After travelling west, today can be earlier than the day an expense was saved with.
+    @Test func aSavedDayInTheFutureCanStay() throws {
+        let tomorrow = try #require(LocalDay(year: 2026, month: 12, day: 26))
+        var form = ExpenseForm(editing: expense(day: tomorrow), currency: shekel, today: today, locale: english)
+        #expect(form.dayProblem(today: today) == nil)
+        #expect(form.latestDay(today: today) == tomorrow)
+        form.input.note = "Dinner"
+        #expect(form.draft(today: today, locale: english)?.day == tomorrow)
+
+        form.input.day = try #require(LocalDay(year: 2026, month: 12, day: 27))
+        #expect(form.dayProblem(today: today) != nil)
+    }
+
+    /// VoiceOver reads this on the Save button.
+    @Test func saysWhySaveIsOff() throws {
+        var form = newForm()
+        #expect(form.saveProblem(today: today, locale: english) == "Enter an amount.")
+        form.input.amount = "0"
+        #expect(form.saveProblem(today: today, locale: english) == "The amount must be more than zero.")
+        form.input.amount = "5"
+        #expect(form.saveProblem(today: today, locale: english) == nil)
+        form.input.note = String(repeating: "x", count: 201)
+        #expect(form.saveProblem(today: today, locale: english) == form.noteProblem)
+        form.input.day = try #require(LocalDay(year: 2026, month: 12, day: 26))
+        #expect(form.saveProblem(today: today, locale: english) == form.dayProblem(today: today))
     }
 
     // MARK: Saving

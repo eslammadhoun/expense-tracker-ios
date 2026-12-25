@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import SwiftData
 
 enum Database {
@@ -8,11 +9,29 @@ enum Database {
     ///
     /// Throws if it cannot be opened. Callers must not delete the files and start again: that is the user's data.
     static func open(in folder: URL = defaultFolder) throws -> ModelContainer {
-        // Files created in the folder inherit its protection, including the extra ones SQLite adds.
-        let protection: [FileAttributeKey: Any] = [.protectionKey: FileProtectionType.complete]
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try FileManager.default.setAttributes(protection, ofItemAtPath: folder.path(percentEncoded: false))
-        return try open(ModelConfiguration(url: folder.appending(path: "expenses.store"), cloudKitDatabase: .none))
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try protect(folder)
+            let container = try open(
+                ModelConfiguration(url: folder.appending(path: "expenses.store"), cloudKitDatabase: .none))
+            // SwiftData may give its files weaker protection than their folder has, so set it on each file too,
+            // including the extra ones SQLite adds.
+            try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).forEach(protect)
+            return container
+        } catch {
+            Logger.database.failure("Opening", error)
+            throw error
+        }
+    }
+
+    /// Makes a file or folder unreadable while the phone is locked.
+    private static func protect(_ item: URL) throws {
+        do {
+            try FileManager.default.setAttributes(
+                [.protectionKey: FileProtectionType.complete], ofItemAtPath: item.path(percentEncoded: false))
+        } catch CocoaError.fileNoSuchFile, CocoaError.fileReadNoSuchFile {
+            // SQLite may remove its extra files at any time, and then there is nothing to protect.
+        }
     }
 
     static func inMemory() throws -> ModelContainer {
