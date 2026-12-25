@@ -81,6 +81,62 @@ struct ExpenseStoreTests {
         #expect(try saved().map(\.note) == ["Keep"])
     }
 
+    // MARK: Undoing a delete
+
+    @Test func undoBringsTheExpenseBackToTheSamePlace() throws {
+        let store = makeStore()
+        try store.add(draft(note: "First"))
+        let middle = try store.add(draft(note: "Middle"))
+        try store.add(draft(note: "Last"))
+        let (id, createdAt) = (middle.id, middle.createdAt)
+        let newestFirst = FetchDescriptor(sortBy: Expense.newestFirst)
+
+        let deleted = try store.delete(middle)
+        #expect(try ModelContext(container).fetch(newestFirst).map(\.note) == ["Last", "First"])
+        try store.restore(deleted)
+
+        let restored = try ModelContext(container).fetch(newestFirst)
+        #expect(restored.map(\.note) == ["Last", "Middle", "First"])
+        let expense = try #require(restored.first { $0.note == "Middle" })
+        #expect(expense.id == id)
+        #expect(expense.createdAt == createdAt)
+        #expect(expense.amount == Money(minorUnits: 1250, currency: shekel))
+        #expect(expense.mainAmountMinor == 1250)
+        #expect(expense.category == .food)
+        #expect(expense.day == today)
+    }
+
+    @Test func undoKeepsValuesThisVersionCannotRead() throws {
+        let store = makeStore()
+        let unreadable = DeletedExpense(
+            id: UUID(), createdAt: Date(timeIntervalSince1970: 0), note: "Old", dayNumber: 99, categoryName: "pets",
+            amountMinor: 7, currencyCode: "XXX", mainAmountMinor: 8)
+        try store.restore(unreadable)
+        let deleted = try store.delete(try #require(try container.mainContext.fetch(FetchDescriptor<Expense>()).first))
+        #expect(try saved().isEmpty)
+        try store.restore(deleted)
+
+        let expense = try #require(try saved().first)
+        #expect(expense.amount == nil)
+        #expect(DeletedExpense(expense) == unreadable)
+    }
+
+    @Test func undoIsRefusedAfterTheMainCurrencyChanged() throws {
+        let deleted = try makeStore().delete(try makeStore().add(draft()))
+        let dollar: Currency = try #require(Currency(code: "USD"))
+        let store = ExpenseStore(context: container.mainContext, mainCurrency: dollar, today: { today })
+        #expect(throws: ExpenseStore.Failure.notInMainCurrency) { try store.restore(deleted) }
+        #expect(try saved().isEmpty)
+    }
+
+    @Test func aFailedUndoCanBeTriedAgain() throws {
+        let deleted = try makeStore().delete(try makeStore().add(draft()))
+        #expect(throws: ExpenseStore.Failure.notSaved) { try makeStore(failsToSave: true).restore(deleted) }
+        #expect(try container.mainContext.fetchCount(FetchDescriptor<Expense>()) == 0)
+        try makeStore().restore(deleted)
+        #expect(try saved().map(\.id) == [deleted.id])
+    }
+
     // MARK: Refusing bad input
 
     @Test(arguments: [0, -1])

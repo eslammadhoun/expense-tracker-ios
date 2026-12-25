@@ -23,6 +23,9 @@ struct ExpenseTrackerApp: App {
             if let name = environment["UI_TEST_DATABASE"] {
                 let container = try Database.open(in: URL.temporaryDirectory.appending(path: name))
                 if environment["UI_TEST_SAMPLE_DATA"] != nil { try SampleData.add(to: container.mainContext) }
+                if let count = environment["UI_TEST_EXPENSE_COUNT"].flatMap(Int.init) {
+                    try SampleData.add(count: count, to: container.mainContext)
+                }
                 return container
             }
         #endif

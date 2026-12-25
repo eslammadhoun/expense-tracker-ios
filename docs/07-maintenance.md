@@ -27,3 +27,5 @@ None yet.
   looking for a bug, check whether another app has the same problem.
 - Debug can build when Release does not. The full gate builds both.
 - After a macOS update the Mac stays busy for a while. Wait before running checks.
+- An older iOS can crash on code that works on the newest one. The iOS 18.4 run found a Swift bug that crashed the app
+  when our stores were freed. Run every test there before calling a feature finished.

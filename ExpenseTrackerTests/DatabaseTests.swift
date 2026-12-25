@@ -49,6 +49,8 @@ struct DatabaseTests {
             var file: OpaquePointer?
             let path = folder.appending(path: "expenses.store").path(percentEncoded: false)
             try #require(sqlite3_open(path, &file) == SQLITE_OK)
+            // SwiftData may still be closing the file.
+            sqlite3_busy_timeout(file, 5_000)
             let change = "UPDATE ZEXPENSE SET ZCURRENCYCODE = 'XXX', ZCATEGORYNAME = 'pets', ZDAYNUMBER = 20260230"
             #expect(sqlite3_exec(file, change, nil, nil, nil) == SQLITE_OK)
             #expect(sqlite3_changes(file) == 1)

@@ -9,6 +9,8 @@ paths:
 - Use `async/await` and structured concurrency. UI state is `@MainActor`; shared mutable state belongs in an `actor`.
 - Actor state can change across every `await`: recheck assumptions after it.
 - Handle cancellation. Prefer `.task` over `Task {}` in `onAppear`. Don't show `CancellationError` to the user.
+- While iOS 18 is supported, give each of our main actor classes `nonisolated deinit {}` and add it to `DeinitTests`.
+  A Swift bug can crash iOS 18 when the automatic one runs outside a task.
 - `@unchecked Sendable` and `nonisolated(unsafe)` need a comment explaining why they are safe.
 - No force unwrap, `try!` or `as!`. If one is truly safe, put the reason in a comment beside
   `// swift-format-ignore: <RuleName>`.

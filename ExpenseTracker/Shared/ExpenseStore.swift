@@ -32,6 +32,10 @@ final class ExpenseStore {
         self.save = save
     }
 
+    // Looks unnecessary, but without it the app can crash on iOS 18, where a Swift bug affects the automatic one.
+    // `DeinitTests` checks this.
+    nonisolated deinit {}
+
     @discardableResult
     func add(_ draft: ExpenseDraft) throws(Failure) -> Expense {
         let expense = Expense(try checked(draft), createdAt: .now)
@@ -45,8 +49,20 @@ final class ExpenseStore {
         try saveOrUndo(alsoUndo: restore)
     }
 
-    func delete(_ expense: Expense) throws(Failure) {
+    /// Returns a copy that `restore` can bring back.
+    @discardableResult
+    func delete(_ expense: Expense) throws(Failure) -> DeletedExpense {
+        let copy = DeletedExpense(expense)
         context.delete(expense)
+        try saveOrUndo()
+        return copy
+    }
+
+    func restore(_ deleted: DeletedExpense) throws(Failure) {
+        // Deleting the last expense allows a new main currency, and then the old amount no longer fits.
+        // An unknown currency was already a problem before deleting, so it comes back as it was.
+        if let currency = Currency(code: deleted.currencyCode), currency != mainCurrency { throw .notInMainCurrency }
+        context.insert(Expense(restoring: deleted))
         try saveOrUndo()
     }
 
