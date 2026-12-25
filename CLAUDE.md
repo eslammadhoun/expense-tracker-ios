@@ -38,7 +38,7 @@ Keep these files true: update them in the same stage as the change, and don't re
 - Commit messages and PR titles: `feat:`, `fix:`, `docs:`, `test:`, `refactor:` or `chore:`, then a short summary.
 - Fill in the PR template, including what was not checked. Add screenshots for UI changes.
 - **Only the user merges.** Their merge is their approval. Never merge or turn on auto-merge.
-- PRs are squash-merged. Releases are tags on `main`, such as `v1.0.0`.
+- PRs are squash-merged. Tag only shared builds; see `docs/06-release.md`.
 - Claude may commit, push branches and open PRs for approved stages without asking each time.
 - The repository is public: no secrets, personal data or private email addresses.
 

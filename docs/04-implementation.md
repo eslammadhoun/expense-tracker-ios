@@ -1,6 +1,6 @@
 # 4. Implementation
 
-Status: **Feature 1 in progress**. Each feature is planned with `/implement-feature` and approved before coding.
+Status: **Feature 1 built; its review findings are in issue #21**. Each feature is planned with `/implement-feature` and approved before coding.
 
 ## Feature 1: Expenses
 
@@ -10,7 +10,7 @@ Status: **Feature 1 in progress**. Each feature is planned with `/implement-feat
 - [x] 4. First launch: choose main currency
 - [x] 5. List and empty state, with a Change currency button until the first expense
 - [x] 6. Add and edit form
-- [ ] 7. Delete with undo, and UI tests
+- [x] 7. Delete with undo, and UI tests
 
 ## Later features
 
