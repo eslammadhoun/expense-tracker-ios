@@ -47,10 +47,10 @@ xc() {
 }
 
 # xcodebuild shuts down a simulator that it started itself, and starting one takes minutes. Starting it here
-# keeps it running for the next check. It starts while the app builds. Not on GitHub,
-# where doing both at once made the build take 8 minutes instead of 1.
+# keeps it running for the next check. It starts while the app builds. On GitHub it starts after building,
+# because doing both at once made the build take 8 minutes instead of 1.
 simulator=""
-if [ -z "${CI:-}" ] && [[ "$DESTINATION" == *name=* ]]; then
+if [[ "$DESTINATION" == *name=* ]]; then
     name=$(echo "$DESTINATION" | sed -nE 's/.*name=([^,]+).*/\1/p')
     os=$(echo "$DESTINATION" | sed -nE 's/.*OS=([^,]+).*/\1/p')
     simulator=$(xcrun simctl list devices available --json | jq -r --arg name "$name" --arg os "${os:-latest}" '
@@ -60,7 +60,7 @@ if [ -z "${CI:-}" ] && [[ "$DESTINATION" == *name=* ]]; then
         | map(select($os == "latest" or (.version | map(tostring) | join(".")) == $os))
         | sort_by(.version) | last | .udid // empty')
     [ -n "$simulator" ] || fail "no available simulator matches: $DESTINATION"
-    xcrun simctl boot "$simulator" 2>/dev/null
+    [ -n "${CI:-}" ] || xcrun simctl boot "$simulator" 2>/dev/null
 fi
 
 build=(clean build-for-testing)
@@ -89,7 +89,8 @@ if ! $quick; then
 fi
 
 step "Test"
-# -b starts it again if the first attempt failed. Without it, this would wait forever.
+# Wait until it is fully ready: on a new simulator the first app launch can time out.
+# -b starts it if it is not running yet. Without it, this would wait forever.
 [ -z "$simulator" ] || xcrun simctl bootstatus "$simulator" -b >/dev/null || fail "the simulator did not start"
 xc test-without-building ${tests[@]+"${tests[@]}"} -test-timeouts-enabled YES -resultBundlePath "$OUT/tests.xcresult" >"$OUT/test.log" 2>&1
 test_status=$?
