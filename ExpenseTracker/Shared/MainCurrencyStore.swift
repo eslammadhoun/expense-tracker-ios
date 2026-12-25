@@ -1,3 +1,4 @@
+import OSLog
 import Observation
 import SwiftData
 
@@ -30,10 +31,14 @@ final class MainCurrencyStore {
             let code = try context.fetch(FetchDescriptor<AppSettings>()).first?.mainCurrencyCode
             if let currency = code.flatMap(Currency.init(code:)) {
                 state = .chosen(currency)
+            } else if try context.hasExpenses {
+                Logger.database.error("Expenses exist, but their main currency is missing or unknown")
+                state = .unreadable
             } else {
-                state = try context.hasExpenses ? .unreadable : .notChosen
+                state = .notChosen
             }
         } catch {
+            Logger.database.failure("Reading the main currency", error)
             state = .unreadable
         }
     }

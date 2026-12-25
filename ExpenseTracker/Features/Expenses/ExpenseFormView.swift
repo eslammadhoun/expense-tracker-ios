@@ -36,6 +36,7 @@ struct ExpenseFormView: View {
                         }
                     }
                     DatePicker("Date", selection: date, in: ...latestDate(today: today), displayedComponents: .date)
+                        .environment(\.calendar, .gregorianForDisplay)
                 } footer: {
                     ProblemText(form.dayProblem(today: today))
                 }
@@ -63,6 +64,8 @@ struct ExpenseFormView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: saveAndClose)
                         .disabled(isSaved || form.draft(today: today) == nil)
+                        // The reason is on screen, but VoiceOver users would have to search for it.
+                        .accessibilityHint(form.saveProblem(today: today) ?? "")
                 }
             }
             .alert("Couldn’t Save This Expense", isPresented: $isShowingError) {
@@ -109,7 +112,7 @@ struct ExpenseFormView: View {
     }
 
     private func latestDate(today: LocalDay) -> Date {
-        today.noon(in: .current) ?? .now
+        form.latestDay(today: today).noon(in: .current) ?? .now
     }
 
     private func cancel() {
@@ -126,6 +129,15 @@ struct ExpenseFormView: View {
         } catch {
             isShowingError = true
         }
+    }
+}
+
+extension Calendar {
+    /// Days are Gregorian everywhere in the app, even if the phone uses another calendar, such as the Buddhist one.
+    fileprivate static var gregorianForDisplay: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = .current  // For the first day of the week.
+        return calendar
     }
 }
 

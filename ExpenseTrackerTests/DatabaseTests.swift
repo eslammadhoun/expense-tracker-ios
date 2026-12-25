@@ -26,6 +26,27 @@ struct DatabaseTests {
         }
     }
 
+    #if targetEnvironment(simulator)
+        private nonisolated static let isSimulator = true
+    #else
+        private nonisolated static let isSimulator = false
+    #endif
+
+    @Test(.disabled(if: isSimulator, "Simulators have no file protection. Run this on a real iPhone."))
+    func filesCannotBeReadWhileThePhoneIsLocked() throws {
+        try withTemporaryFolder { folder in
+            let container = try Database.open(in: folder)
+            try MainCurrencyStore(context: container.mainContext).choose(Currency.supported[0])
+            let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+            #expect(files.contains { $0.lastPathComponent == "expenses.store" })
+            for file in files {
+                let attributes = try FileManager.default.attributesOfItem(atPath: file.path(percentEncoded: false))
+                let protection = attributes[.protectionKey] as? FileProtectionType
+                #expect(protection == .complete, "\(file.lastPathComponent) has \(String(describing: protection))")
+            }
+        }
+    }
+
     @Test func reportsADamagedDatabaseWithoutDeletingIt() throws {
         try withTemporaryFolder { folder in
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

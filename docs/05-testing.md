@@ -6,7 +6,7 @@ Status: **in use since Feature 1**
 
 - **Unit**: money parsing, rounding, currency decimals, month edges, leap days, totals, rate conversion
 - **Integration**: store with an in-memory database; rate service with fake network responses
-- **UI**: add, edit, and delete with undo
+- **UI**: add, edit, delete with undo, and the messages when reading or saving fails
 - **Performance**: list and monthly total with 5,000 expenses
 
 ## Where tests run
@@ -18,7 +18,8 @@ Status: **in use since Feature 1**
 
 ## By hand, for each feature
 
-- [ ] Real iPhone, including once: the database cannot be read while the phone is locked
+- [ ] Real iPhone. Once: run `DatabaseTests` on it from Xcode, because simulators have no file protection
+- [ ] Real iPhone, once: the database cannot be read while the phone is locked
 - [ ] No internet
 - [ ] Bad input, and quick double taps
 - [ ] Close the app halfway through an action
@@ -32,3 +33,7 @@ Status: **in use since Feature 1**
 ## Results
 
 One line per feature: date, iOS versions, what passed, what failed, what was not checked.
+
+- **Feature 1**, 2026-12-25: all automated tests passed on iOS 27.2 and 18.5 on GitHub, and on 18.4 locally. The
+  review fixes (#21) came later; their results are in their PR. The user tried the app on their iPhone. Not checked: file protection on a real iPhone, listening with
+  VoiceOver, how smooth scrolling feels.

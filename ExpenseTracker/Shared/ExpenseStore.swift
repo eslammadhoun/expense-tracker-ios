@@ -6,6 +6,7 @@ import SwiftData
 final class ExpenseStore {
     enum Failure: Error, Equatable {
         case amountNotPositive
+        case amountTooLarge
         case notInMainCurrency
         case futureDay
         case noteTooLong(limit: Int)
@@ -45,7 +46,7 @@ final class ExpenseStore {
     }
 
     func update(_ expense: Expense, with draft: ExpenseDraft) throws(Failure) {
-        let restore = expense.apply(try checked(draft))
+        let restore = expense.apply(try checked(draft, savedDay: expense.day))
         try saveOrUndo(alsoUndo: restore)
     }
 
@@ -66,13 +67,16 @@ final class ExpenseStore {
         try saveOrUndo()
     }
 
-    private func checked(_ draft: ExpenseDraft) throws(Failure) -> ExpenseDraft {
+    /// - Parameter savedDay: The day an edited expense already has. It is allowed even if it is in the future here,
+    ///   which happens after travelling west.
+    private func checked(_ draft: ExpenseDraft, savedDay: LocalDay? = nil) throws(Failure) -> ExpenseDraft {
         var draft = draft
         draft.note = draft.note.trimmingCharacters(in: .whitespacesAndNewlines)
         guard draft.amount.minorUnits > 0 else { throw .amountNotPositive }
+        guard !draft.amount.isTooLarge else { throw .amountTooLarge }
         // Converting other currencies arrives with the Currency feature. Until then totals would be wrong.
         guard draft.amount.currency == mainCurrency else { throw .notInMainCurrency }
-        guard draft.day <= today() else { throw .futureDay }
+        guard draft.day <= today() || draft.day == savedDay else { throw .futureDay }
         guard draft.note.count <= Self.longestNote else { throw .noteTooLong(limit: Self.longestNote) }
         return draft
     }

@@ -26,6 +26,7 @@ struct ExpenseTrackerApp: App {
                 if let count = environment["UI_TEST_EXPENSE_COUNT"].flatMap(Int.init) {
                     try SampleData.add(count: count, to: container.mainContext)
                 }
+                if let failure = environment["UI_TEST_FAILURE"] { try SampleData.breakDatabase(container, failure) }
                 return container
             }
         #endif

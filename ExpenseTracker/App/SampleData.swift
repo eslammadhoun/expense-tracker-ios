@@ -1,5 +1,6 @@
 #if DEBUG
     import Foundation
+    import SQLite3
     import SwiftData
 
     /// Expenses for previews and UI tests. Not part of the released app.
@@ -40,6 +41,21 @@
                 context.insert(Expense(draft, createdAt: Date(timeIntervalSince1970: Double(count - index))))
             }
             try context.save()
+        }
+
+        /// Makes reading expenses fail, or adding an expense or a currency, to check what the user sees.
+        static func breakDatabase(_ container: ModelContainer, _ failure: String) throws {
+            let changes =
+                failure == "reads"
+                ? "DROP TABLE ZEXPENSE"
+                : ["ZEXPENSE", "ZAPPSETTINGS"].map {
+                    "CREATE TRIGGER FAIL_\($0) BEFORE INSERT ON \($0) BEGIN INSERT INTO MISSING VALUES (1); END;"
+                }.joined()
+            var file: OpaquePointer?
+            defer { sqlite3_close(file) }
+            let path = container.configurations.first?.url.path(percentEncoded: false)
+            guard sqlite3_open(path, &file) == SQLITE_OK, sqlite3_exec(file, changes, nil, nil, nil) == SQLITE_OK
+            else { throw CocoaError(.fileWriteUnknown) }
         }
 
         static func previewContainer() throws -> ModelContainer {

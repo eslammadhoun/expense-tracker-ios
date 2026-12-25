@@ -14,10 +14,13 @@ struct ExpenseForm {
     let currency: Currency
     var input: Input
     private let original: Input
+    /// Nil for a new expense.
+    private let savedDay: LocalDay?
 
     /// An empty form for a new expense.
     init(currency: Currency, today: LocalDay) {
-        self.init(currency: currency, original: Input(amount: "", category: .other, day: today, note: ""))
+        self.init(
+            currency: currency, original: Input(amount: "", category: .other, day: today, note: ""), savedDay: nil)
     }
 
     /// A form filled in from a saved expense. An amount or day that cannot be read must be entered again.
@@ -30,14 +33,16 @@ struct ExpenseForm {
                 category: expense.category,
                 day: expense.day ?? today,
                 note: expense.note
-            )
+            ),
+            savedDay: expense.day
         )
     }
 
-    private init(currency: Currency, original: Input) {
+    private init(currency: Currency, original: Input, savedDay: LocalDay?) {
         self.currency = currency
         self.input = original
         self.original = original
+        self.savedDay = savedDay
     }
 
     var hasChanges: Bool { input != original }
@@ -49,7 +54,18 @@ struct ExpenseForm {
         return ExpenseDraft(amount: amount, category: input.category, day: input.day, note: input.note)
     }
 
+    /// The last day the date picker offers. A saved expense can have a later one than today after travelling west.
+    func latestDay(today: LocalDay) -> LocalDay {
+        max(today, savedDay ?? today)
+    }
+
     // MARK: - Problems to show
+
+    /// Why the expense can't be saved, including an amount that was not typed yet. Nil if it can be.
+    func saveProblem(today: LocalDay, locale: Locale = .current) -> String? {
+        if case .failure(.empty) = parsedAmount(locale: locale) { return String(localized: "Enter an amount.") }
+        return amountProblem(locale: locale) ?? dayProblem(today: today) ?? noteProblem
+    }
 
     /// Nil if the amount is valid, or if it started empty and still is: nobody has made a mistake yet.
     func amountProblem(locale: Locale = .current) -> String? {
@@ -72,9 +88,9 @@ struct ExpenseForm {
         }
     }
 
-    /// The date picker does not offer future days, but a saved expense can have one after travelling west.
+    /// A saved day in the future may stay, but a new one can't be chosen.
     func dayProblem(today: LocalDay) -> String? {
-        input.day > today ? String(localized: "The date can’t be in the future.") : nil
+        input.day > today && input.day != savedDay ? String(localized: "The date can’t be in the future.") : nil
     }
 
     var noteProblem: String? {

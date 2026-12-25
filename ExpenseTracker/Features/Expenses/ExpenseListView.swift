@@ -1,3 +1,4 @@
+import OSLog
 import SwiftData
 import SwiftUI
 
@@ -27,9 +28,11 @@ struct ExpenseListView: View {
     }
 
     var body: some View {
+        let readError = readError
+
         NavigationStack {
             List {
-                ForEach(ExpenseDay.groups(of: expenses)) { day in
+                ForEach(ExpenseDay.groups(of: readError == nil ? expenses : [])) { day in
                     Section(day.title(today: today)) {
                         ForEach(day.expenses) { expense in
                             Button {
@@ -50,7 +53,12 @@ struct ExpenseListView: View {
                 }
             }
             .overlay {
-                if expenses.isEmpty { emptyState }
+                // Only the content changes, so that an open form keeps what was typed when reading fails.
+                if let readError {
+                    DatabaseErrorView().onAppear { Logger.database.failure("Reading expenses", readError) }
+                } else if expenses.isEmpty {
+                    emptyState
+                }
             }
             .safeAreaInset(edge: .bottom) {
                 if deletion.canUndo {
@@ -60,8 +68,10 @@ struct ExpenseListView: View {
             .animation(.default, value: deletion.deleted?.id)
             .navigationTitle("Expenses")
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Add Expense", systemImage: "plus") { sheet = .add }
+                if readError == nil {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Add Expense", systemImage: "plus") { sheet = .add }
+                    }
                 }
             }
         }
@@ -97,6 +107,13 @@ struct ExpenseListView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             today = .today()
         }
+    }
+
+    /// Without this check, a failed read would look like an empty list.
+    private var readError: (any Error)? {
+        // `@Query` fills in `fetchError` only when its value is read.
+        _ = expenses
+        return _expenses.fetchError
     }
 
     private var emptyState: some View {

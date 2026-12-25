@@ -1,6 +1,6 @@
 # 4. Implementation
 
-Status: **Feature 1 built; its review findings are in issue #21**. Each feature is planned with `/implement-feature` and approved before coding.
+Status: **Feature 1 built and reviewed**. Each feature is planned with `/implement-feature` and approved before coding.
 
 ## Feature 1: Expenses
 
@@ -33,3 +33,5 @@ Record what changed and why.
   `dismissalConfirmationDialog` does nothing for sheets on iOS 27.2.
 - Stage 7: deleting takes effect at once, and Undo saves a copy again with the same ID and creation time. Hiding the
   expense and deleting it later would bring it back if the app closed in between.
+- After the review of Feature 1: an edited expense may keep a saved date that is now in the future. Before, travelling
+  west could make an expense impossible to edit.

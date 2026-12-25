@@ -145,6 +145,14 @@ struct ExpenseStoreTests {
         #expect(try saved().isEmpty)
     }
 
+    @Test func refusesMoreThanTheLargestAmount() throws {
+        let largest = 99_999_999_900
+        #expect(throws: ExpenseStore.Failure.amountTooLarge) { try makeStore().add(draft(largest + 1)) }
+        #expect(try saved().isEmpty)
+        try makeStore().add(draft(largest))
+        #expect(try saved().map(\.amountMinor) == [largest])
+    }
+
     @Test func refusesOtherCurrencies() throws {
         var dollars = draft()
         dollars.amount = Money(minorUnits: 100, currency: try #require(Currency(code: "USD")))
@@ -165,6 +173,21 @@ struct ExpenseStoreTests {
         now.addTimeInterval(1)
         try store.add(newYear)
         #expect(try saved().count == 1)
+    }
+
+    /// After travelling west, today can be earlier than the day an expense was saved with.
+    @Test func anEditKeepsASavedDayThatIsNowInTheFuture() throws {
+        let expense = try makeStore().add(draft())
+        let yesterday = try #require(today.previous)
+        let store = ExpenseStore(context: container.mainContext, mainCurrency: shekel, today: { yesterday })
+        try store.update(expense, with: draft(900))
+        #expect(try saved().map(\.amountMinor) == [900])
+        #expect(try saved().map(\.day) == [today])
+
+        var later = draft()
+        later.day = try #require(LocalDay(year: 2027, month: 1, day: 1))
+        #expect(throws: ExpenseStore.Failure.futureDay) { try store.update(expense, with: later) }
+        #expect(throws: ExpenseStore.Failure.futureDay) { try store.add(draft()) }
     }
 
     @Test func limitsTheNoteAfterTrimmingIt() throws {
@@ -195,13 +218,16 @@ struct ExpenseStoreTests {
 
     @Test func aFailedEditIsUndone() throws {
         let expense = try makeStore().add(draft())
+        let before = DeletedExpense(expense)
+        let everyFieldChanged = ExpenseDraft(
+            amount: Money(minorUnits: 999, currency: shekel), category: .fun, day: try #require(today.previous),
+            note: "Changed")
         #expect(throws: ExpenseStore.Failure.notSaved) {
-            try makeStore(failsToSave: true).update(expense, with: draft(999, note: "Changed"))
+            try makeStore(failsToSave: true).update(expense, with: everyFieldChanged)
         }
-        #expect(expense.amountMinor == 1250, "The screen must not keep showing the unsaved amount")
-        #expect(expense.note == "Lunch")
+        #expect(DeletedExpense(expense) == before, "The screen must not keep showing unsaved values")
         try container.mainContext.save()
-        #expect(try saved().map(\.amountMinor) == [1250])
+        #expect(try saved().map(DeletedExpense.init) == [before])
     }
 
     @Test func aFailedDeleteIsUndone() throws {
