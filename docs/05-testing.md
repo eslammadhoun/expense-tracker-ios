@@ -13,7 +13,8 @@ Status: **in use since Feature 1**
 
 - **While coding**: quick mode, plus only the UI tests being changed, on the newest iOS simulator (iPhone 17, iOS 27.2)
 - **Every PR**: all tests on GitHub, on the same simulator
-- **PRs that change the app**: also all tests on GitHub on the oldest supported version (iPhone 13, iOS 18.4)
+- **PRs that change the app**: also all tests on GitHub on iOS 18.5, the oldest version its machines have
+- **Before release**: all tests locally on iOS 18.4. Don't delete that simulator: Apple no longer offers it for download
 
 ## By hand, for each feature
 

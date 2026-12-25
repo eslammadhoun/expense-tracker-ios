@@ -55,7 +55,7 @@ Prefer Apple frameworks. A third-party dependency needs the user's approval.
 
 - **During a stage and before opening a PR**: quick mode locally, plus only the UI tests being changed
 - **Every PR**: the full gate on GitHub, required before merging. Don't repeat it locally.
-- **PRs that change the app**: all tests on iOS 18.4 too, on GitHub. Not required for merging, but check the result.
+- **PRs that change the app**: all tests on iOS 18.5 too, on GitHub. Not required for merging, but check the result.
 
 The script leaves its simulator running to save time. Run one simulator at a time; this Mac has little memory.
 
