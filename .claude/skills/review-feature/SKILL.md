@@ -10,6 +10,8 @@ Base ref: $ARGUMENTS (default `HEAD`, which means uncommitted changes)
    If the repository has no commits yet, pass the file list alone. If there is nothing to review, stop.
 3. Start `architecture-reviewer`, `security-reviewer`, `performance-reviewer` and `code-reviewer` in parallel.
    Give each the patch path, the file list and the feature's requirements. Don't tell them your own opinion of the code.
+   If the feature touches accounts, a server, payments, AI or health data, also start `security-auditor` with the whole
+   feature, not only the patch.
 4. Check each finding against the code yourself. Merge duplicates and drop false positives, saying which and why.
 5. Report confirmed findings by severity with `file:line`, then unconfirmed ones.
 
