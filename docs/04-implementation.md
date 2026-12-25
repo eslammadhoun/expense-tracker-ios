@@ -9,7 +9,7 @@ Status: **Feature 1 in progress**. Each feature is planned with `/implement-feat
 - [x] 3. Expense and ExpenseStore, with tests
 - [x] 4. First launch: choose main currency
 - [x] 5. List and empty state, with a Change currency button until the first expense
-- [ ] 6. Add and edit form
+- [x] 6. Add and edit form
 - [ ] 7. Delete with undo, and UI tests
 
 ## Later features
@@ -29,3 +29,5 @@ Record what changed and why.
 - Stage 3: until the Currency feature, `ExpenseStore` refuses amounts that are not in the main currency, because
   totals would be wrong.
 - Stage 4: the main currency is saved in the database, not UserDefaults, because every total depends on it.
+- Stage 6: swiping down on a form with unsaved changes keeps it open instead of asking; Cancel asks. SwiftUI's
+  `dismissalConfirmationDialog` does nothing for sheets on iOS 27.2.

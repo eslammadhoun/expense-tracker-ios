@@ -24,6 +24,11 @@ Status: **in use since Feature 1**
 - [ ] Close the app halfway through an action
 - [ ] VoiceOver, largest text size, dark mode
 
+## Known issues to recheck
+
+- Before adding Arabic: with right-to-left layout forced on iOS 27.2, any text field is blank while it is being
+  edited, even one with no styling. Users cannot reach this while the app is English only.
+
 ## Results
 
 One line per feature: date, iOS versions, what passed, what failed, what was not checked.

@@ -27,7 +27,7 @@ final class ExpenseListTests: XCTestCase {
         app.launch()
 
         // One label per row, so that VoiceOver reads the whole expense at once.
-        let row = app.staticTexts.matching(
+        let row = app.buttons.matching(
             NSPredicate(format: "label CONTAINS 'Food' AND label CONTAINS 'Lunch with Dana' AND label CONTAINS '45.00'")
         )
         XCTAssertTrue(row.firstMatch.waitForExistence(timeout: 30))

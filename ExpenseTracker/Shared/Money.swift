@@ -18,6 +18,18 @@ nonisolated struct Money: Hashable, Sendable {
                     .locale(locale)
             )
     }
+
+    /// The amount as the user would type it: no currency symbol or thousands separators, such as "1234.50".
+    /// `init(parsing:currency:locale:)` reads it back.
+    func typed(locale: Locale = .current) -> String {
+        Decimal(sign: .plus, exponent: -currency.decimals, significand: Decimal(minorUnits))
+            .formatted(
+                .number
+                    .precision(.fractionLength(currency.decimals))
+                    .grouping(.never)
+                    .locale(locale)
+            )
+    }
 }
 
 nonisolated struct CurrencyMismatch: Error {}
