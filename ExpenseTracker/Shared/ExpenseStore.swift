@@ -15,7 +15,7 @@ final class ExpenseStore {
     static let longestNote = 200
 
     private let context: ModelContext
-    private let mainCurrency: Currency
+    let mainCurrency: Currency
     private let today: () -> LocalDay
     private let save: (ModelContext) throws -> Void
 

@@ -66,6 +66,20 @@ struct MoneyTests {
         #expect(throws: AmountError.tooLarge) { try parse("999999999.01", "USD") }
     }
 
+    // MARK: Text for editing
+
+    /// Editing an expense without touching the amount must never change it, whatever the region.
+    @Test(arguments: ["JPY", "ILS", "KWD"])
+    func typedTextReadsBackAsTheSameAmountInEveryLocale(code: String) throws {
+        let money = Money(minorUnits: 123_456_789, currency: try #require(Currency(code: code)))
+        for identifier in Locale.availableIdentifiers {
+            let locale = Locale(identifier: identifier)
+            let text = money.typed(locale: locale)
+            let readBack = try? Money(parsing: text, currency: money.currency, locale: locale)
+            #expect(readBack == money, "\(identifier): \(text)")
+        }
+    }
+
     // MARK: Adding
 
     @Test func addsExactly() throws {

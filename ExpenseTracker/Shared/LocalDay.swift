@@ -25,6 +25,14 @@ nonisolated struct LocalDay: Hashable, Sendable {
         )
     }
 
+    /// Noon on this day, for controls that need a `Date`. Noon exists on every day, while daylight saving time
+    /// can skip midnight. Nil only if the calendar cannot make the date.
+    func noon(in timeZone: TimeZone) -> Date? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12))
+    }
+
     /// The day as one number that sorts correctly, such as 20261224.
     var number: Int { year * 10_000 + month * 100 + day }
 

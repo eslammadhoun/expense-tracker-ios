@@ -57,4 +57,12 @@ struct LocalDayTests {
         // Saudi settings may use the Islamic calendar, but our days are always Gregorian.
         #expect(day.formatted(locale: Locale(identifier: "en_SA@calendar=islamic")).contains("2026"))
     }
+
+    /// Clocks skip midnight in Beirut on 29 March 2026, and Kiritimati is 14 hours ahead of GMT.
+    @Test(arguments: ["Asia/Beirut", "Pacific/Kiritimati", "Pacific/Pago_Pago", "GMT"])
+    func noonIsOnTheSameDay(zone: String) throws {
+        let timeZone = try #require(TimeZone(identifier: zone))
+        let day = try #require(LocalDay(year: 2026, month: 3, day: 29))
+        #expect(LocalDay(try #require(day.noon(in: timeZone)), in: timeZone) == day)
+    }
 }
