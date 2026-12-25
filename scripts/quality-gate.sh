@@ -2,7 +2,7 @@
 # Lint, build, tests and git checks. Any failure exits non-zero.
 # Usage: [SCHEME=App] [DESTINATION='platform=iOS Simulator,name=iPhone 17,OS=latest'] scripts/quality-gate.sh [--quick]
 #
-# --quick builds only what changed and skips UI tests. It can miss warnings in files that were not rebuilt,
+# --quick builds only what changed and skips the Release build and UI tests. It can miss warnings in files that were not rebuilt,
 # so it does not replace the full gate, which GitHub runs on every PR.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
@@ -78,8 +78,18 @@ xc "${build[@]}" >"$OUT/build.log" 2>&1 || {
 warnings=$(grep -F "$ROOT/" "$OUT/build.log" | grep -F ' warning: ' | grep -vF "$ROOT/build/" | sort -u)
 [ -z "$warnings" ] || { echo "$warnings"; fail "compiler warnings"; }
 
+# The App Store gets the Release configuration, which can fail even when Debug builds.
+if ! $quick; then
+    step "Build Release"
+    xc build -configuration Release ONLY_ACTIVE_ARCH=YES >"$OUT/release.log" 2>&1 || {
+        grep -E 'error:' "$OUT/release.log" | sort -u | head -30
+        fail "Release build (see $OUT/release.log)"
+    }
+fi
+
 step "Test"
-[ -z "$simulator" ] || xcrun simctl bootstatus "$simulator" >/dev/null || fail "the simulator did not start"
+# -b starts it again if the first attempt failed. Without it, this would wait forever.
+[ -z "$simulator" ] || xcrun simctl bootstatus "$simulator" -b >/dev/null || fail "the simulator did not start"
 xc test-without-building ${tests[@]+"${tests[@]}"} -test-timeouts-enabled YES -resultBundlePath "$OUT/tests.xcresult" >"$OUT/test.log" 2>&1
 test_status=$?
 summary=$(xcrun xcresulttool get test-results summary --path "$OUT/tests.xcresult" --compact 2>/dev/null)
@@ -99,7 +109,7 @@ git status --short
 [ "$fingerprint" = "$(scripts/source-fingerprint.sh)" ] || fail "sources changed while the gate was running"
 if $quick; then
     echo "$fingerprint" >build/quick-passed
-    echo "QUICK CHECK PASSED. Not run: UI tests and a clean build. The full gate runs on GitHub."
+    echo "QUICK CHECK PASSED. Not run: UI tests, a clean build and the Release build. The full gate runs on GitHub."
     exit 0
 fi
 echo "$fingerprint" >build/gate-passed
