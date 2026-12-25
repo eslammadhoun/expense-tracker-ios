@@ -30,7 +30,8 @@ AI writes the code, the tests and the reviews, so its blind spots can repeat in 
 ## When AI alone is not enough
 
 Pay an experienced iOS developer for a few hours of review before releasing an app that handles payments, accounts,
-health data or other people's private data.
+health data or other people's private data. Run `security-auditor` first, on the plan and then on the code, so that
+their time goes to what it cannot see. It does not replace them.
 
 ## Spend effort where the risk is
 
