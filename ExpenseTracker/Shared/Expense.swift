@@ -34,6 +34,18 @@ enum SchemaV1: VersionedSchema {
             mainAmountMinor = draft.amount.minorUnits
         }
 
+        /// Brings a deleted expense back exactly as it was.
+        init(restoring copy: DeletedExpense) {
+            id = copy.id
+            createdAt = copy.createdAt
+            note = copy.note
+            dayNumber = copy.dayNumber
+            categoryName = copy.categoryName
+            amountMinor = copy.amountMinor
+            currencyCode = copy.currencyCode
+            mainAmountMinor = copy.mainAmountMinor
+        }
+
         /// Returns a step that puts the previous values back.
         func apply(_ draft: ExpenseDraft) -> () -> Void {
             let previous = (note, dayNumber, categoryName, amountMinor, currencyCode, mainAmountMinor)
@@ -76,6 +88,35 @@ extension Expense {
     var day: LocalDay? { LocalDay(number: dayNumber) }
 
     var category: ExpenseCategory { ExpenseCategory(rawValue: categoryName) ?? .other }
+}
+
+/// The saved values of a deleted expense, for Undo.
+///
+/// It copies the raw values instead of an `ExpenseDraft`, so that even an unreadable amount or day comes back.
+struct DeletedExpense: Identifiable, Equatable {
+    let id: UUID
+    let createdAt: Date
+    let note: String
+    let dayNumber: Int
+    let categoryName: String
+    let amountMinor: Int
+    let currencyCode: String
+    let mainAmountMinor: Int
+}
+
+extension DeletedExpense {
+    init(_ expense: Expense) {
+        self.init(
+            id: expense.id,
+            createdAt: expense.createdAt,
+            note: expense.note,
+            dayNumber: expense.dayNumber,
+            categoryName: expense.categoryName,
+            amountMinor: expense.amountMinor,
+            currencyCode: expense.currencyCode,
+            mainAmountMinor: expense.mainAmountMinor
+        )
+    }
 }
 
 enum ExpenseMigrationPlan: SchemaMigrationPlan {

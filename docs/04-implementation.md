@@ -31,3 +31,5 @@ Record what changed and why.
 - Stage 4: the main currency is saved in the database, not UserDefaults, because every total depends on it.
 - Stage 6: swiping down on a form with unsaved changes keeps it open instead of asking; Cancel asks. SwiftUI's
   `dismissalConfirmationDialog` does nothing for sheets on iOS 27.2.
+- Stage 7: deleting takes effect at once, and Undo saves a copy again with the same ID and creation time. Hiding the
+  expense and deleting it later would bring it back if the app closed in between.

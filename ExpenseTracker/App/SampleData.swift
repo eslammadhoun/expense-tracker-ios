@@ -1,4 +1,5 @@
 #if DEBUG
+    import Foundation
     import SwiftData
 
     /// Expenses for previews and UI tests. Not part of the released app.
@@ -20,6 +21,25 @@
                 let amount = Money(minorUnits: minorUnits, currency: shekel)
                 try store.add(ExpenseDraft(amount: amount, category: category, day: day, note: note))
             }
+        }
+
+        /// Many expenses, five a day, to check speed.
+        static func add(count: Int, to context: ModelContext) throws {
+            let shekel = Currency.supported[0]
+            try MainCurrencyStore(context: context).choose(shekel)
+            var day = LocalDay.today()
+            for index in 0..<count {
+                if index > 0, index.isMultiple(of: 5) { day = day.previous ?? day }
+                let draft = ExpenseDraft(
+                    amount: Money(minorUnits: 100 + index, currency: shekel),
+                    category: ExpenseCategory.allCases[index % ExpenseCategory.allCases.count],
+                    day: day,
+                    note: index.isMultiple(of: 3) ? "Expense number \(index)" : ""
+                )
+                // Not through ExpenseStore, because saving thousands of times would take too long.
+                context.insert(Expense(draft, createdAt: Date(timeIntervalSince1970: Double(count - index))))
+            }
+            try context.save()
         }
 
         static func previewContainer() throws -> ModelContainer {
