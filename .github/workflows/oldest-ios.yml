@@ -1,0 +1,35 @@
+name: Oldest iOS
+
+# Some crashes happen only on the oldest version we support. GitHub's machines don't include it, so this downloads it,
+# which is slow. It runs beside the quality gate and is not required for merging, but look at it before you merge.
+on:
+  pull_request:
+    paths: ["**/*.swift", "**/*.pbxproj", ".github/workflows/oldest-ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  oldest-ios:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+      - run: xcodebuild -downloadPlatform iOS -buildVersion 18.4 -quiet
+      - run: xcrun simctl create "Oldest iPhone" "iPhone 13" com.apple.CoreSimulator.SimRuntime.iOS-18-4
+      - run: >
+          xcodebuild test -project ExpenseTracker.xcodeproj -scheme ExpenseTracker
+          -destination "platform=iOS Simulator,name=Oldest iPhone,OS=18.4"
+          -derivedDataPath build/DerivedData -test-timeouts-enabled YES -resultBundlePath build/oldest.xcresult
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: oldest-ios-results
+          path: build/oldest.xcresult

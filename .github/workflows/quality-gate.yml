@@ -13,7 +13,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  quality-gate:
+  # UI tests take about half of the time, so they run beside everything else.
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [without-ui, only-ui]
     runs-on: xcode-27
     timeout-minutes: 30
     env:
@@ -21,9 +26,17 @@ jobs:
       DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=27.2
     steps:
       - uses: actions/checkout@v7
-      - run: scripts/quality-gate.sh
+      - run: scripts/quality-gate.sh --${{ matrix.part }}
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: quality-gate-logs
+          name: logs-${{ matrix.part }}
           path: build/quality-gate
+
+  # The one check that branch protection requires. It always runs, because GitHub counts a skipped check as passed.
+  quality-gate:
+    needs: checks
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.checks.result }}" = success

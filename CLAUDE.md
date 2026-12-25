@@ -55,7 +55,7 @@ Prefer Apple frameworks. A third-party dependency needs the user's approval.
 
 - **During a stage and before opening a PR**: quick mode locally, plus only the UI tests being changed
 - **Every PR**: the full gate on GitHub, required before merging. Don't repeat it locally.
-- **The end of a feature**: all tests once locally on iOS 18.4, the oldest supported version
+- **PRs that change the app**: all tests on iOS 18.4 too, on GitHub. Not required for merging, but check the result.
 
 The script leaves its simulator running to save time. Run one simulator at a time; this Mac has little memory.
 
@@ -68,4 +68,5 @@ A feature is done when:
 - [ ] Every force unwrap or lint exception has a written reason
 - [ ] Review found no open memory, concurrency or security issue
 - [ ] UI was checked on the simulator, including Dynamic Type, VoiceOver labels and dark mode
+- [ ] The user tried it on a real iPhone, including one failure
 - [ ] The user reviewed the git diff
