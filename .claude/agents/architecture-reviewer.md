@@ -12,6 +12,7 @@ Look for:
 - Dependencies pointing the wrong way, or features reaching into each other.
 - Business logic, networking or persistence inside views.
 - Layers, protocols or wrappers with no real benefit.
+- Each point in `.claude/rules/engineering-principles.md`. Say which ones hold and which don't, with an example.
 - Hidden global state or dependencies that cannot be replaced in tests.
 - Departures from the approved plan or `docs/03-design.md`.
 

@@ -19,6 +19,8 @@ final class DeleteExpenseUITests: XCTestCase {
     private func deleteLunch(_ app: XCUIApplication) {
         XCTAssertTrue(lunch(app).firstMatch.waitForExistence(timeout: 30))
         lunch(app).firstMatch.swipeLeft()
+        // On a slow machine iOS can ignore a swipe that comes just as the list appears.
+        if !app.buttons["Delete"].waitForExistence(timeout: 3) { lunch(app).firstMatch.swipeLeft() }
         XCTAssertTrue(app.buttons["Delete"].waitForExistence(timeout: 10))
         app.buttons["Delete"].tap()
         XCTAssertTrue(lunch(app).firstMatch.waitForNonExistence(timeout: 10))
